@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Antrenman">
+<meta name="theme-color" content="#0a0b0f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap" rel="stylesheet">
+<title>Antrenman Takip</title>
+<style>
+@property --accent{syntax:'<color>';inherits:true;initial-value:#38bdf8}
+:root{
+  --bg:#0a0b0f; --surface:#12141b; --raise:#1b1e29; --card:var(--surface); --card2:var(--raise);
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+  --text:#eceef4; --muted:#8a90a2; --faint:#555b6d;
+  --good:#4ade80; --warn:#fbbf24; --bad:#fb7185;
+  --accent:#38bdf8; --accent-text:#07090d;
+  --display:'Bricolage Grotesque',ui-rounded,system-ui,-apple-system,sans-serif;
+  transition:--accent .45s ease;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{padding:env(safe-area-inset-top) 0 calc(104px + env(safe-area-inset-bottom));min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(110% 55% at 50% -12%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 62%)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 8px}
+h1{font:700 30px/1.1 var(--display);letter-spacing:-.025em;margin:8px 0 4px}
+h2{font:600 17px/1.2 var(--display);letter-spacing:-.01em;margin:26px 0 10px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line2);background:transparent;color:var(--muted);
+  padding:8px 15px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip.on{color:var(--accent-text);border-color:transparent}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+input,select,button,textarea{font:inherit;color:inherit}
+input[type=date],input[type=text],input[type=number],select{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color-scheme:dark}
+select{width:100%;padding:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.dayhead{margin:16px 2px 16px}
+.dayhead b{display:block;font:700 38px/1.05 var(--display);letter-spacing:-.03em}
+.dayhead small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.seg-prog{display:flex;gap:5px;margin-top:16px}
+.seg-prog i{flex:1;height:6px;border-radius:4px;background:var(--line2);transition:background .3s}
+.seg-prog i.on{background:var(--dc,var(--accent))}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 14px 12px;margin-bottom:12px}
+.card h3{margin:0;font:600 17px/1.25 var(--display);letter-spacing:-.01em}
+.target{color:var(--dc,var(--accent));background:color-mix(in srgb,var(--dc,var(--accent)) 15%,transparent);font-weight:700;font-size:13px;white-space:nowrap;padding:3px 10px;border-radius:999px}
+.last{color:var(--muted);font-size:13px;margin-top:5px}
+.tip{font-size:13px;margin-top:4px;color:var(--muted)}
+.tip.up{color:var(--good);font-weight:600}
+.sets{margin-top:12px;display:grid;gap:7px}
+.set{display:grid;grid-template-columns:24px 1fr 12px 1fr 46px;gap:8px;align-items:center}
+.set .n{color:var(--faint);font:600 14px var(--display);text-align:center}
+.set .x{color:var(--faint);text-align:center}
+.set input{width:100%;background:var(--raise);border:1px solid transparent;border-radius:13px;
+  padding:11px 6px;text-align:center;font:600 20px/1.1 var(--display);min-width:0;letter-spacing:-.01em}
+.set input::placeholder{color:var(--faint);font-weight:500}
+.set input:focus,.note:focus{outline:2px solid var(--dc,var(--accent));border-color:transparent}
+.chk{height:46px;border-radius:13px;border:1px solid transparent;background:var(--raise);color:var(--faint);font-size:18px;cursor:pointer;transition:background .15s,color .15s}
+.set.done .chk{background:var(--dc,var(--accent));color:var(--accent-text)}
+.set.draft .chk{border-color:var(--dc,var(--accent));color:var(--dc,var(--accent))}
+.set.pop .chk{animation:pop .24s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.82)}100%{transform:scale(1)}}
+.note{width:100%;margin-top:10px;font-size:14px;background:var(--bg);border-color:var(--line)}
+.link{background:none;border:0;color:var(--muted);font-size:13px;padding:9px 4px;cursor:pointer}
+.link:hover{color:var(--text)}
+.actions{display:flex;gap:14px;margin-top:2px}
+.btn{background:var(--raise);border:1px solid var(--line2);border-radius:14px;padding:12px 16px;font-weight:600;cursor:pointer;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--accent-text);border-color:transparent}
+.btn.danger{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats.two{grid-template-columns:repeat(2,1fr)}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.stat b{display:block;font:700 22px/1.15 var(--display);letter-spacing:-.02em}.stat span{color:var(--muted);font-size:12px}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--muted)}
+svg.chart{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.hist{margin-top:12px;display:grid;gap:8px}
+.h{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.h .d{color:var(--muted);font-size:12.5px}
+.h .s{font:600 16px var(--display);margin-top:2px}
+.h .nt{color:var(--muted);font-size:13px;margin-top:3px;font-style:italic}
+.pr{color:var(--warn);font-size:12px;font-weight:700;margin-left:6px}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.li small{display:block;color:var(--muted)}
+.li .badge{font:700 15px var(--display);white-space:nowrap}
+.li.tap{cursor:pointer;transition:background .15s}.li.tap:active{background:var(--raise)}
+.pe{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
+.pe input{min-width:0}.pe .pn{width:100%}
+.pe .row input.ps{width:54px;text-align:center}.pe .row input.preps{width:84px;text-align:center}
+.pe .row button{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
+.big{font:700 40px/1.05 var(--display);letter-spacing:-.03em}.big small{font:500 16px var(--display);color:var(--muted);letter-spacing:0}
+.bar{height:10px;background:var(--line2);border-radius:9px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:9px;transition:width .3s,background .3s}
+.bar.done i{background:var(--good)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
+.fld input{font:600 19px var(--display);text-align:center;padding:11px 8px;width:100%;color:var(--text)}
+textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:13px ui-monospace,SFMono-Regular,monospace}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+p.note2{color:var(--muted);font-size:13px}
+
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;display:flex;gap:2px;
+  background:rgba(22,24,32,.78);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid var(--line2);border-radius:26px;padding:6px;z-index:10;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--muted);padding:8px 0 6px;font-size:10px;font-weight:600;cursor:pointer;display:grid;gap:3px;justify-items:center;border-radius:20px;transition:color .2s,background .2s}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--raise);border:1px solid var(--line2);
+  padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.show{opacity:1}
+#sync{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;font-size:12px;font-weight:600;color:var(--muted);background:rgba(18,20,27,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);padding:4px 11px;border-radius:999px;cursor:pointer;z-index:5}
+#sync.err{color:var(--bad)}#sync.ok{color:var(--good)}
+.modal{position:fixed;inset:0;background:rgba(4,5,9,.72);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;z-index:40}
+.mbox{background:var(--surface);border:1px solid var(--line2);border-radius:20px;padding:20px;max-width:380px;width:100%}
+.mbox p{margin:0 0 16px}
+
+body.login nav,body.login #sync{display:none}
+body.login .wrap{padding-top:9vh}
+.auth{max-width:380px;margin:0 auto;text-align:center}
+.logo{width:68px;height:68px;margin:0 auto 18px;border-radius:21px;display:grid;place-items:center;background:var(--accent);box-shadow:0 14px 40px color-mix(in srgb,var(--accent) 35%,transparent)}
+.logo svg{width:36px;height:36px}
+.auth h1{font-size:30px;margin:0 0 8px}
+.auth .tag{color:var(--muted);font-size:15px;margin:0 0 26px;line-height:1.45}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:4px;margin-bottom:16px}
+.seg button{border:0;background:none;color:var(--muted);padding:10px;border-radius:11px;font-weight:600;font-size:15px;cursor:pointer;transition:background .2s,color .2s}
+.seg button.on{background:var(--raise);color:var(--text)}
+.afield{display:grid;gap:6px;text-align:left;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.afield .in{position:relative}
+.afield input{width:100%;padding:14px;font-size:16px;border-radius:13px;background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.afield .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);padding:8px 10px;font-size:13px;cursor:pointer}
+.cta{width:100%;margin-top:6px;padding:15px;border-radius:15px;border:0;font:700 16px var(--display);color:var(--accent-text);cursor:pointer;background:var(--accent)}
+.cta:disabled{opacity:.6}
+.amsg{min-height:22px;margin-top:14px;font-size:14px;line-height:1.4}
+.amsg.err{color:var(--bad)}.amsg.ok{color:var(--good)}
+.afoot{margin-top:26px;color:var(--faint);font-size:12.5px;line-height:1.5}
+.pr-line{margin-top:6px;color:var(--warn);font-weight:600;font-size:14px}
+.forgot{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font-size:14px;padding:8px;cursor:pointer;text-decoration:underline}
+.pe .row input.pst{width:70px;text-align:center}
+.pe .steprow{color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){
+  :root{transition:none}*,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav aria-label="Ana menü">
+  <button data-tab="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Antrenman</button>
+  <button data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Geçmiş</button>
+  <button data-tab="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Özet</button>
+  <button data-tab="nutrition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5c-1.6-2-5.2-2-6.7.6C3.4 11.5 6 19.5 9 19.8c1 .1 2-.6 3-.6s2 .7 3 .6c3-.3 5.6-8.3 3.7-11.7-1.5-2.6-5.1-2.6-6.7-.6z"/><path d="M12 7.5c0-2 1.1-3.6 3-4.3"/></svg>Beslenme</button>
+  <button data-tab="body"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8.5 10a4.6 4.6 0 0 1 7 0M12 13.5l2.3-2.7"/></svg>Kilo</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Ayarlar</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div id="sync" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ---------- PROGRAM (varsayılan; Ayarlar'dan düzenlenebilir) ---------- */
+const DAYS = [
+  {id:'mon', name:'Pazartesi', sub:'İtiş A • Göğüs & Omuz',       color:'#38bdf8', ex:['bench','incline','fly','lat','rear','tri']},
+  {id:'tue', name:'Salı',      sub:'Çekiş A • Sırt & Biceps',     color:'#34d399', ex:['latpd','tbar','seatrow','pullover','zcurl','hammer']},
+  {id:'wed', name:'Çarşamba',  sub:'Saf Bacak • Ön & Arka Zincir',color:'#fbbf24', ex:['legpress','legext','legcurl','calf']},
+  {id:'thu', name:'Perşembe',  sub:'İtiş B • Dikey İtiş & Omuz',  color:'#818cf8', ex:['ohp','incline','fly','lat','rear','ohrope']},
+  {id:'fri', name:'Cuma',      sub:'Çekiş B • Sırt Detay & Kol',  color:'#a78bfa', ex:['vbar','csrow','widerow','incurl','cablecurl','calf']},
+];
+const EX = {
+  bench:    {name:'Barbell Bench Press', sets:3, reps:'6-8'},
+  incline:  {name:'Incline DB Press', sets:3, reps:'8'},
+  fly:      {name:'Cable Cross / Fly', sets:3, reps:'12-15'},
+  lat:      {name:'DB Lateral Raise', sets:4, reps:'12-15'},
+  rear:     {name:'Rear Delt Fly', sets:3, reps:'12-15'},
+  tri:      {name:'Triceps Pushdown', sets:3, reps:'10-12'},
+  ohp:      {name:'OHP Makinesi (20+20)', sets:3, reps:'8-10'},
+  ohrope:   {name:'Overhead Rope Ext.', sets:3, reps:'10-12'},
+  latpd:    {name:'Lat Pulldown', sets:3, reps:'8'},
+  tbar:     {name:'Barbell / T-Bar Row', sets:3, reps:'8'},
+  seatrow:  {name:'Cable Seated Row', sets:3, reps:'10-12'},
+  pullover: {name:'Rope Cable Pullover', sets:3, reps:'12-15'},
+  zcurl:    {name:'Barbell / Z-Bar Curl', sets:3, reps:'8'},
+  hammer:   {name:'DB Hammer Curl', sets:3, reps:'10-12'},
+  legpress: {name:'Leg Press (Ağır)', sets:4, reps:'8-10'},
+  legext:   {name:'Leg Extension', sets:3, reps:'10-12'},
+  legcurl:  {name:'Lying Leg Curl', sets:4, reps:'10-12'},
+  calf:     {name:'Calf Raise', sets:4, reps:'15-20'},
+  vbar:     {name:'Lat Pulldown (V-Bar)', sets:3, reps:'8-10'},
+  csrow:    {name:'Chest-Supported Row', sets:3, reps:'8-10'},
+  widerow:  {name:'Cable Row (Geniş Bar)', sets:3, reps:'10-12'},
+  incurl:   {name:'Incline DB Curl', sets:3, reps:'10-12'},
+  cablecurl:{name:'Cable Biceps Curl', sets:3, reps:'10-12'},
+};
+const DEF_EX = JSON.parse(JSON.stringify(EX));
+const DEF_DAYS = Object.fromEntries(DAYS.map(d => [d.id, d.ex.slice()]));
+const STEP = 2.5; // 3x8 kuralı: hedef tekrarlara ulaşınca önerilen artış (kg)
+const STEP_DEF = {lat:1.25, cablecurl:2, legpress:5, legext:5, legcurl:5};
+const stepOf = id => (EX[id] && EX[id].step) || STEP_DEF[id] || STEP;
+
+/* ---------- SUPABASE AYARI ---------- */
+// Supabase → Project Settings → API: "Project URL" ve "anon / publishable" anahtarını yapıştır.
+// Boş bırakırsan uygulama sadece bu cihazda (yerel) çalışır.
+const SUPABASE_URL = 'https://tauczlthmrwbuobxigfn.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_VL3Ye3ftgnmSce7jXrdFJA_aOvqLjHQ';
+const SYNC_ON = !!(SUPABASE_URL && SUPABASE_KEY);
+let recovery = /type=recovery/.test(location.hash);
+let sb = null, user = null, syncedMap = null, syncTimer = null, syncing = false;
+const SKEY = 'gymlog.synced';
+try { syncedMap = JSON.parse(localStorage.getItem(SKEY)); } catch(e){}
+
+/* ---------- DEPO ---------- */
+const KEY = 'gymlog.v1';
+function loadDB(){
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.sessions) return d; } catch(e){}
+  syncedMap = null; try { localStorage.removeItem(SKEY); } catch(e){} // önbellek yoksa eski senkron kaydı da geçersiz
+  return {sessions: {}, body: {}, nutrition: {}};
+}
+let db = loadDB();
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast('Kaydedilemedi (tarayıcı depolaması kapalı)'); }
+  if (SYNC_ON && user) { setStatus('wait'); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200); }
+}
+function applyProgram(){
+  for (const k in EX) delete EX[k];
+  Object.assign(EX, JSON.parse(JSON.stringify(DEF_EX)));
+  DAYS.forEach(d => d.ex = DEF_DAYS[d.id].slice());
+  if (db.program) {
+    Object.assign(EX, db.program.ex || {});
+    DAYS.forEach(d => { const l = db.program.days && db.program.days[d.id]; if (l) d.ex = l.filter(i => EX[i]); });
+  }
+}
+function saveProgram(){ db.program = {days: Object.fromEntries(DAYS.map(d => [d.id, d.ex])), ex: EX}; save(); }
+db.body = db.body || {}; db.nutrition = db.nutrition || {};
+applyProgram();
+
+/* ---------- YARDIMCILAR ---------- */
+const MONTHS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const fmtDate = s => { const [y,m,d] = s.split('-').map(Number); return d + ' ' + MONTHS[m-1]; };
+const pad = n => String(n).padStart(2,'0');
+const dstr = t => t.getFullYear() + '-' + pad(t.getMonth()+1) + '-' + pad(t.getDate());
+const todayStr = () => dstr(new Date());
+const DOW = {1:'mon',2:'tue',3:'wed',4:'thu',5:'fri'};
+const dayForDate = s => DOW[new Date(s + 'T12:00:00').getDay()] || null;
+const daysAgo = s => Math.round((new Date(todayStr() + 'T12:00:00') - new Date(s + 'T12:00:00')) / 864e5);
+const weekStart = s => { const t = new Date(s + 'T12:00:00'); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return dstr(t); };
+const addDays = (s, n) => { const t = new Date(s + 'T12:00:00'); t.setDate(t.getDate() + n); return dstr(t); };
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? '' : n; };
+const fmtW = w => (w === 0 ? 'VA' : String(w));
+const isSaved = s => !!s && s.r > 0 && !s.off; // off: yazıldı ama ✓ ile kaydedilmedi
+const logged = arr => (arr || []).filter(isSaved);
+const repMax = r => { const n = String(r).match(/\d+/g); return n ? Math.max(...n.map(Number)) : 8; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = s => document.querySelector(s);
+const e1rm = (w, r) => w > 0 ? w * (1 + r / 30) : r;
+const sessionsFor = id => Object.values(db.sessions).filter(s => EX[id] && logged(s.ex[id]).length).sort((a, b) => a.date.localeCompare(b.date));
+function topSet(s, id){
+  let best = null;
+  for (const x of logged(s.ex[id])) { const e = e1rm(x.w, x.r); if (!best || e > best.e) best = {w:x.w, r:x.r, e}; }
+  return best;
+}
+function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms || 1800); }
+
+const state = {tab:'workout', ndate: todayStr(), date: todayStr(), day: null, histEx: 'bench', pday: 'mon'};
+state.day = dayForDate(state.date) || 'mon';
+
+function lastSession(exId, beforeDate){
+  let best = null;
+  for (const s of Object.values(db.sessions)) {
+    if (s.date >= beforeDate || !logged(s.ex[exId]).length) continue;
+    if (!best || s.date > best.date) best = s;
+  }
+  return best;
+}
+const setText = x => fmtW(x.w) + '×' + x.r;
+const beats = (x, others) => { // x, önceki setlerin hepsinden iyi mi (ağırlık, eşitse tekrar)
+  const max = Math.max(...others.map(o => +o.w || 0)), reps = Math.max(0, ...others.filter(o => (+o.w || 0) === max).map(o => o.r)), w = +x.w || 0;
+  return w > max || (w === max && x.r > reps);
+};
+const historyOf = (exId, date) => Object.values(db.sessions).filter(s => s.date < date).flatMap(s => logged(s.ex[exId]));
+function isPR(exId, date, day, i){
+  const cur = getSets(date, day, exId)[i], hist = historyOf(exId, date);
+  if (!isSaved(cur) || !hist.length) return false;
+  return beats(cur, hist.concat(logged(getSets(date, day, exId).filter((_, j) => j !== i))));
+}
+function summaryCard(date, day){
+  const sess = db.sessions[date + '|' + day.id]; if (!sess) return '';
+  const vol = s => Object.values(s.ex).flatMap(logged).reduce((a, x) => a + (+x.w || 0) * x.r, 0);
+  const all = Object.values(sess.ex).flatMap(logged); if (!all.length) return '';
+  const prev = Object.values(db.sessions).filter(s => s.day === day.id && s.date < date && Object.values(s.ex).flatMap(logged).length).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const diff = prev ? Math.round(vol(sess) - vol(prev)) : null;
+  const prs = Object.keys(sess.ex).filter(id => EX[id]).map(id => {
+    const hist = historyOf(id, date); if (!hist.length) return null;
+    const best = logged(sess.ex[id]).filter(x => beats(x, hist)).sort((a, b) => (b.w - a.w) || (b.r - a.r))[0];
+    return best ? '<div class="pr-line">🏆 ' + esc(EX[id].name) + ' ' + setText(best) + '</div>' : null;
+  }).filter(Boolean).join('');
+  return '<div class="card"><h3>Antrenman özeti</h3><div class="stats"><div class="stat"><b>' + all.length + '</b><span>Set</span></div>'
+    + '<div class="stat"><b>' + Math.round(vol(sess)).toLocaleString('tr-TR') + '</b><span>Hacim (kg)</span></div>'
+    + '<div class="stat"><b class="' + (diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat') + '">' + (diff === null ? '–' : (diff > 0 ? '+' : '') + diff.toLocaleString('tr-TR')) + '</b><span>Geçen ' + day.name + ' farkı</span></div></div>'
+    + (prs || '<div class="last">Bu seansta henüz yeni rekor yok.</div>') + '</div>';
+}
+function suggestion(exId, date){
+  const ex = EX[exId], s = lastSession(exId, date);
+  if (!s) return null;
+  const sets = logged(s.ex[exId]);
+  const top = Math.max(...sets.map(x => x.w));
+  const atTop = sets.filter(x => x.w === top);
+  const max = repMax(ex.reps);
+  if (atTop.every(x => x.r >= max)) {
+    return top === 0 ? {up:true, text:'▲ Hedefe ulaştın — ağırlık eklemeyi dene'} : {up:true, text:'▲ Hedef tamam → ' + +(top + stepOf(exId)).toFixed(2) + ' kg dene'};
+  }
+  return {up:false, text: 'Aynı ağırlık (' + fmtW(top) + (top ? ' kg' : '') + '), hedef ' + max + ' tekrar'};
+}
+function getSets(date, day, exId){ const s = db.sessions[date + '|' + day]; return (s && s.ex[exId]) || []; }
+function ensureSession(date, day){
+  const k = date + '|' + day;
+  const s = db.sessions[k] || (db.sessions[k] = {date, day, ex:{}, notes:{}});
+  s.notes = s.notes || {};
+  return s;
+}
+function setVal(date, day, exId, i, field, v){
+  const s = ensureSession(date, day);
+  const arr = s.ex[exId] || (s.ex[exId] = []);
+  while (arr.length <= i) arr.push({w:'', r:''});
+  arr[i][field] = v;
+  save();
+}
+function lineChart(pts, color, goal, range){
+  const W = 520, H = 200, p = {l:40, r:14, t:16, b:26};
+  const vs = pts.map(t => t.v).concat(goal ? [goal] : []), lo = Math.min(...vs), hi = Math.max(...vs);
+  const span = hi - lo || 1, minY = lo - span * .15, maxY = hi + span * .15;
+  const day = d => Date.parse(d + 'T12:00:00');
+  const X = i => range ? p.l + (day(pts[i].d) - day(range[0])) / (day(range[1]) - day(range[0])) * (W - p.l - p.r) : p.l + (pts.length === 1 ? (W - p.l - p.r) / 2 : i * (W - p.l - p.r) / (pts.length - 1));
+  const Y = v => p.t + (1 - (v - minY) / (maxY - minY)) * (H - p.t - p.b);
+  let svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">';
+  [lo, hi].forEach(v => { svg += '<line x1="' + p.l + '" x2="' + (W - p.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#243050" stroke-dasharray="3 4"/><text x="' + (p.l - 6) + '" y="' + (Y(v) + 4) + '" fill="#8a96b5" font-size="11" text-anchor="end">' + v + '</text>'; });
+  if (goal) svg += '<line x1="' + p.l + '" x2="' + (W - p.r) + '" y1="' + Y(goal) + '" y2="' + Y(goal) + '" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6 4"/>';
+  svg += '<polyline fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" points="' + pts.map((t, i) => X(i) + ',' + Y(t.v)).join(' ') + '"/>';
+  pts.forEach((t, i) => { svg += '<circle cx="' + X(i) + '" cy="' + Y(t.v) + '" r="4" fill="#0a0b0f" stroke="' + color + '" stroke-width="2"/>'; });
+  svg += '<text x="' + X(0) + '" y="' + (H - 6) + '" fill="#8a96b5" font-size="11" text-anchor="' + (pts.length > 1 ? 'start' : 'middle') + '">' + fmtDate(pts[0].d) + '</text>';
+  if (pts.length > 1) svg += '<text x="' + X(pts.length - 1) + '" y="' + (H - 6) + '" fill="#8a96b5" font-size="11" text-anchor="end">' + fmtDate(pts[pts.length - 1].d) + '</text>';
+  return svg + '</svg>';
+}
+
+/* ---------- ANTRENMAN ---------- */
+function renderWorkout(){
+  const day = DAYS.find(d => d.id === state.day);
+  const date = state.date;
+  const sess = db.sessions[date + '|' + day.id];
+  const done = day.ex.filter(id => logged(getSets(date, day.id, id)).length).length;
+  let h = '<h1>Antrenman</h1><div class="sub">Hipertrofi & Kuvvet • Çift Yönlü İlerleme</div>';
+  h += '<div class="row between" style="margin-bottom:10px"><input type="date" id="date" value="' + date + '"><button class="link" id="today">Bugün</button></div>';
+  h += '<div class="chips">' + DAYS.map(d => '<button class="chip ' + (d.id === day.id ? 'on' : '') + '" data-day="' + d.id + '" style="' + (d.id === day.id ? 'background:' + d.color : '') + '">' + d.name + '</button>').join('') + '</div>';
+  h += '<div class="dayhead" style="--dc:' + day.color + '"><b>' + day.name + '</b><small>' + day.sub + '</small><div class="seg-prog">' + day.ex.map(id => '<i class="' + (logged(getSets(date, day.id, id)).length ? 'on' : '') + '"></i>').join('') + '</div></div>';
+  if (!dayForDate(date)) h += '<p class="note2">Hafta sonu dinlenme günü. İstersen yukarıdan bir gün seçip yine de kaydedebilirsin.</p>';
+
+  for (const id of day.ex) {
+    const ex = EX[id], cur = getSets(date, day.id, id);
+    const last = lastSession(id, date), lastSets = last ? logged(last.ex[id]) : [];
+    const lastNote = last && last.notes && last.notes[id];
+    const sg = suggestion(id, date);
+    const rows = Math.max(ex.sets, cur.length);
+    h += '<section class="card" data-ex="' + id + '" style="--dc:' + day.color + '"><div class="row between"><h3>' + esc(ex.name) + '</h3><span class="target">' + ex.sets + ' × ' + esc(ex.reps) + '</span></div>';
+    h += '<div class="last">' + (last ? 'Geçen (' + fmtDate(last.date) + '): ' + lastSets.map(s => fmtW(s.w) + '×' + s.r).join(' · ') : 'Henüz kayıt yok') + '</div>';
+    if (lastNote) h += '<div class="last">📝 ' + esc(lastNote) + '</div>';
+    if (sg) h += '<div class="tip ' + (sg.up ? 'up' : '') + '">' + sg.text + '</div>';
+    h += '<div class="sets">';
+    for (let i = 0; i < rows; i++) {
+      const c = cur[i] || {w:'', r:''};
+      const ref = lastSets.length ? lastSets[Math.min(i, lastSets.length - 1)] : null;
+      h += '<div class="set ' + (isSaved(c) ? 'done' : c.r > 0 ? 'draft' : '') + '" data-i="' + i + '"><span class="n">' + (i + 1) + '</span>'
+        + '<input class="w" inputmode="decimal" placeholder="' + (ref ? ref.w : 'kg') + '" value="' + (c.w === '' ? '' : c.w) + '">'
+        + '<span class="x">×</span>'
+        + '<input class="r" inputmode="numeric" placeholder="' + (ref ? ref.r : 'tek') + '" value="' + (c.r === '' ? '' : c.r) + '">'
+        + '<button class="chk" title="Kaydet / kaydı kaldır">✓</button></div>';
+    }
+    h += '</div><input type="text" class="note" placeholder="Not (form, failure, his…)" value="' + esc((sess && sess.notes && sess.notes[id]) || '') + '">';
+    h += '<div class="actions"><button class="link add">+ Set ekle</button>' + (lastSets.length ? '<button class="link fill">Geçen seferi doldur</button>' : '') + '</div></section>';
+  }
+  if (!day.ex.length) h += '<div class="empty">Bu güne hareket eklemek için Ayarlar → Program.</div>';
+  h += summaryCard(date, day);
+  h += '<div class="row" style="justify-content:center;margin-top:6px"><button class="btn danger" id="clear">Bu günü temizle</button></div>';
+  $('#app').innerHTML = h;
+}
+
+/* ---------- GEÇMİŞ ---------- */
+function renderHistory(){
+  const ids = Object.keys(EX).filter(id => sessionsFor(id).length);
+  const all = ids.length ? ids : Object.keys(EX);
+  if (!all.includes(state.histEx)) state.histEx = all[0];
+  const id = state.histEx;
+  const sessions = sessionsFor(id);
+  let h = '<h1>Geçmiş</h1><div class="sub">Hareket seç, gelişimini gör</div>';
+  h += '<select id="hsel">' + all.map(i => '<option value="' + i + '"' + (i === id ? ' selected' : '') + '>' + esc(EX[i].name) + '</option>').join('') + '</select>';
+  if (!sessions.length) { $('#app').innerHTML = h + '<div class="empty">Bu hareket için kayıt yok.</div>'; return; }
+
+  const tops = sessions.map(s => { const ls = logged(s.ex[id]); const w = Math.max(...ls.map(x => x.w)); const r = Math.max(...ls.filter(x => x.w === w).map(x => x.r)); return {date:s.date, w, r}; });
+  const bestW = Math.max(...tops.map(t => t.w));
+  const bestEntry = tops.filter(t => t.w === bestW).sort((a, b) => b.r - a.r)[0];
+  h += '<div class="stats"><div class="stat"><b>' + fmtW(bestW) + (bestW ? ' kg' : '') + '</b><span>En iyi ağırlık</span></div><div class="stat"><b>' + bestEntry.r + '</b><span>O ağırlıkta tekrar</span></div><div class="stat"><b>' + sessions.length + '</b><span>Antrenman</span></div></div>';
+  h += lineChart(tops.map(t => ({d:t.date, v:t.w})), curAccent);
+  h += '<div class="hist">';
+  let pr = -1;
+  const withPR = sessions.map(s => { const ls = logged(s.ex[id]); const top = Math.max(...ls.map(x => x.w)); const isPR = top > pr; if (isPR) pr = top; return {s, ls, isPR: isPR && sessions.length > 1 && top > 0}; });
+  for (const {s, ls, isPR} of withPR.reverse()) {
+    const dn = DAYS.find(d => d.id === s.day), nt = s.notes && s.notes[id];
+    h += '<div class="h"><div class="d">' + fmtDate(s.date) + ' • ' + (dn ? dn.name : '') + (isPR ? '<span class="pr">★ REKOR</span>' : '') + '</div><div class="s">' + ls.map(x => fmtW(x.w) + '×' + x.r).join(' · ') + '</div>' + (nt ? '<div class="nt">📝 ' + esc(nt) + '</div>' : '') + '</div>';
+  }
+  $('#app').innerHTML = h + '</div>';
+}
+
+/* ---------- ÖZET ---------- */
+function weekStats(ws){
+  const we = addDays(ws, 7), list = Object.values(db.sessions).filter(s => s.date >= ws && s.date < we && Object.values(s.ex).some(a => logged(a).length));
+  let vol = 0, sets = 0;
+  for (const s of list) for (const id in s.ex) for (const x of logged(s.ex[id])) { sets++; if (x.w > 0) vol += x.w * x.r; }
+  return {n:list.length, vol:Math.round(vol), sets};
+}
+function delta(a, b, unit){
+  if (!b) return '';
+  const d = a - b; if (!d) return '<span class="flat">= geçen hafta</span>';
+  return '<span class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ +' : '▼ ') + d + (unit || '') + '</span>';
+}
+function renderSummary(){
+  const ws = weekStart(todayStr()), cur = weekStats(ws), prev = weekStats(addDays(ws, -7));
+  let h = '<h1>Özet</h1><div class="sub">Bu hafta (' + fmtDate(ws) + ' başlangıçlı) geçen haftaya karşı</div>';
+  h += '<div class="stats"><div class="stat"><b>' + cur.n + '</b><span>Antrenman</span><br>' + delta(cur.n, prev.n) + '</div>'
+     + '<div class="stat"><b>' + cur.sets + '</b><span>Set</span><br>' + delta(cur.sets, prev.sets) + '</div>'
+     + '<div class="stat"><b>' + (cur.vol / 1000).toFixed(1) + ' t</b><span>Hacim (kg×tekrar)</span><br>' + delta(+(cur.vol / 1000).toFixed(1), prev.vol ? +(prev.vol / 1000).toFixed(1) : 0, ' t') + '</div></div>';
+
+  const prog = [], plat = [];
+  for (const id of Object.keys(EX)) {
+    const ss = sessionsFor(id); if (!ss.length || daysAgo(ss[ss.length - 1].date) > 28) continue;
+    const tops = ss.map(s => ({date:s.date, ...topSet(s, id)}));
+    const n = tops.length, L = tops[n - 1];
+    if (n >= 2) {
+      const P = tops[n - 2], pct = P.e ? (L.e - P.e) / P.e * 100 : 0;
+      prog.push({id, pct, txt: fmtW(P.w) + '×' + P.r + ' → ' + fmtW(L.w) + '×' + L.r, date:L.date});
+    }
+    let best = -Infinity, p = 0;
+    tops.forEach((t, i) => { if (i === 0 || t.e > best * 1.01) p = i; best = Math.max(best, t.e); });
+    const since = n - 1 - p;
+    if (since >= 3) { const b = tops.reduce((m, t) => t.e > m.e ? t : m, tops[0]); plat.push({id, since, txt: 'en iyi ' + fmtW(b.w) + '×' + b.r}); }
+  }
+  prog.sort((a, b) => b.pct - a.pct);
+  h += '<h2>Son seans karşılaştırması</h2>';
+  h += prog.length ? prog.map(x => '<div class="li"><div>' + esc(EX[x.id].name) + '<small>' + x.txt + ' • ' + fmtDate(x.date) + '</small></div><div class="badge ' + (x.pct > 1 ? 'up' : x.pct < -1 ? 'down' : 'flat') + '">' + (x.pct > 1 ? '▲' : x.pct < -1 ? '▼' : '＝') + ' ' + (x.pct > 0 ? '+' : '') + x.pct.toFixed(1) + '%</div></div>').join('') : '<div class="empty">Karşılaştırılacak yeterli kayıt yok.</div>';
+  h += '<h2>Plato uyarıları</h2>';
+  h += plat.length ? plat.sort((a, b) => b.since - a.since).map(x => '<div class="li"><div>' + esc(EX[x.id].name) + '<small>' + x.txt + '</small></div><div class="badge" style="color:var(--warn)">' + x.since + ' seans</div></div>').join('')
+    + '<p class="note2">Son rekorundan bu yana gelişim olmayan (tahmini 1RM\'de %1\'den az artış) seans sayısı. Ağırlığı, tekrarı veya dinlenmeyi gözden geçirebilirsin.</p>' : '<div class="empty">Şu an platoda hareket yok 💪</div>';
+  $('#app').innerHTML = h;
+}
+
+/* ---------- BESLENME ---------- */
+function setNut(d, kcal, prot){
+  db.nutrition = db.nutrition || {};
+  if (!(kcal > 0) && !(prot > 0)) delete db.nutrition[d];
+  else { const o = {kcal: kcal > 0 ? Math.round(kcal) : 0}; if (prot > 0) o.protein = Math.round(prot); db.nutrition[d] = o; }
+  save();
+}
+function paintNut(){
+  const g = db.goals || {}, e = (db.nutrition || {})[state.ndate] || {}, k = e.kcal || 0, pr = e.protein || 0;
+  const diff = g.kcal ? g.kcal - k : null;
+  const big = $('#nbig'); if (!big) return;
+  big.innerHTML = (k || 0) + ' <small>' + (g.kcal ? '/ ' + g.kcal + ' kcal' : 'kcal') + '</small>';
+  $('#nsub').textContent = !g.kcal ? 'Önce günlük hedef kalorini yaz' : diff >= 0 ? 'Hedefe ' + diff + ' kcal var' : 'Hedefi ' + (-diff) + ' kcal aştın';
+  const bar = $('#nbar'); bar.classList.toggle('done', !!g.kcal && k >= g.kcal); bar.firstElementChild.style.width = (g.kcal ? Math.min(100, k / g.kcal * 100) : 0) + '%';
+  $('#nprot').textContent = (pr || g.protein) ? 'Protein: ' + pr + (g.protein ? ' / ' + g.protein : '') + ' g' : '';
+}
+function renderNutrition(){
+  const date = state.ndate, g = db.goals || {}, e = (db.nutrition || {})[date] || {};
+  const all = Object.entries(db.nutrition || {}).filter(([, v]) => v.kcal > 0).sort((a, b) => a[0].localeCompare(b[0]));
+  let h = '<h1>Beslenme</h1><div class="sub">Günlük kalori ve protein</div>';
+  h += '<div class="row between" style="margin-bottom:10px"><div class="row"><button class="btn" id="nprev" style="padding:8px 14px">‹</button><input type="date" id="ndate" value="' + date + '"><button class="btn" id="nnext" style="padding:8px 14px">›</button></div><button class="link" id="ntoday">Bugün</button></div>';
+  h += '<div class="card"><div class="big" id="nbig"></div><div class="bar" id="nbar"><i></i></div><div class="last" id="nsub"></div><div class="last" id="nprot"></div></div>';
+  h += '<div class="card"><h3>Bu günün toplamı</h3><div class="grid2" style="margin-top:10px"><label class="fld">Kalori (kcal)<input type="text" inputmode="numeric" id="nk" value="' + (e.kcal || '') + '" placeholder="0"></label><label class="fld">Protein (g)<input type="text" inputmode="numeric" id="np" value="' + (e.protein || '') + '" placeholder="0"></label></div>';
+  h += '<div class="last" style="margin-top:12px">Öğün ekleyerek toplamı artır:</div><div class="row" style="margin-top:6px"><input type="text" inputmode="numeric" id="ak" placeholder="kcal" style="width:100%;min-width:0"><input type="text" inputmode="numeric" id="ap" placeholder="protein g" style="width:100%;min-width:0"><button class="btn primary" id="nadd">Ekle</button></div></div>';
+  h += '<div class="card"><h3>Hedefler</h3><div class="grid2" style="margin-top:10px"><label class="fld">Günlük kalori hedefi<input type="text" inputmode="numeric" id="gk" value="' + (g.kcal || '') + '" placeholder="örn. 2800"></label><label class="fld">Günlük protein hedefi (g)<input type="text" inputmode="numeric" id="gp" value="' + (g.protein || '') + '" placeholder="örn. 170"></label></div></div>';
+  // son 7 gün
+  const last7 = []; for (let i = 0; i < 7; i++) { const d = addDays(todayStr(), -i), v = (db.nutrition || {})[d]; if (v && v.kcal > 0) last7.push(v); }
+  if (last7.length) {
+    const avg = Math.round(last7.reduce((a, v) => a + v.kcal, 0) / last7.length), pv = last7.filter(v => v.protein), pavg = pv.length ? Math.round(pv.reduce((a, v) => a + v.protein, 0) / pv.length) : 0;
+    const hit = g.kcal ? last7.filter(v => v.kcal >= g.kcal * 0.95 && v.kcal <= g.kcal * 1.05).length : null;
+    h += '<h2>Son 7 gün</h2><div class="stats"><div class="stat"><b>' + avg + '</b><span>Ort. kcal</span></div><div class="stat"><b>' + (pavg || '–') + '</b><span>Ort. protein</span></div><div class="stat"><b>' + (hit === null ? last7.length : hit + '/' + last7.length) + '</b><span>' + (hit === null ? 'Kayıtlı gün' : 'Hedefte (±5%)') + '</span></div></div>';
+  }
+  if (all.length) {
+    h += '<h2>Son 14 kayıt</h2>' + lineChart(all.slice(-14).map(([d, v]) => ({d, v:v.kcal})), curAccent, g.kcal || 0);
+    if (g.kcal) h += '<p class="note2">Sarı kesikli çizgi kalori hedefin.</p>';
+    h += '<div class="hist" style="margin-top:12px">' + all.slice().reverse().slice(0, 14).map(([d, v]) => '<div class="li tap" data-nd="' + d + '"><div><b>' + fmtDate(d) + '</b><small>' + (v.protein ? 'Protein ' + v.protein + ' g' : 'Protein girilmedi') + '</small></div><div class="badge">' + v.kcal + ' kcal' + (g.kcal ? ' <small>(' + (v.kcal - g.kcal > 0 ? '+' : '') + (v.kcal - g.kcal) + ')</small>' : '') + '</div></div>').join('') + '</div>';
+  }
+  $('#app').innerHTML = h; paintNut();
+}
+
+/* ---------- KİLO ---------- */
+function weightCalorie(){
+  const from = addDays(todayStr(), -27), to = todayStr(), inR = ([d]) => d >= from && d <= to, byDate = (a, b) => a[0].localeCompare(b[0]);
+  const ws = Object.entries(db.body).filter(inR).sort(byDate);
+  const ks = Object.entries(db.nutrition || {}).filter(e => inR(e) && e[1].kcal > 0).map(([d, v]) => [d, v.kcal]).sort(byDate);
+  let h = '<h2>Kilo ve kalori (son 28 gün)</h2>';
+  const t = d => (Date.parse(d + 'T12:00:00') - Date.parse(from + 'T12:00:00')) / 864e5;
+  const span = ws.length > 1 ? t(ws[ws.length - 1][0]) - t(ws[0][0]) : 0;
+  if (span < 7 || ks.length < 7) return h + '<p class="note2">Yorum için en az 7 gün arayla iki tartı ve 7 günlük kalori kaydı gerekiyor. Şu an: ' + ws.length + ' tartı, ' + ks.length + ' gün kalori.</p>';
+  const mx = ws.reduce((a, [d]) => a + t(d), 0) / ws.length, my = ws.reduce((a, [, v]) => a + v, 0) / ws.length;
+  const week = ws.reduce((a, [d, v]) => a + (t(d) - mx) * (v - my), 0) / ws.reduce((a, [d]) => a + (t(d) - mx) ** 2, 0) * 7;
+  const avg = Math.round(ks.reduce((a, [, v]) => a + v, 0) / ks.length);
+  h += '<div class="stats two"><div class="stat"><b>' + avg + '</b><span>Günlük ort. kcal (' + ks.length + ' gün)</span></div><div class="stat"><b>' + (week > 0 ? '+' : '') + week.toFixed(2) + ' kg</b><span>Haftalık kilo eğilimi</span></div></div>';
+  h += '<p class="note2">Kilo</p>' + lineChart(ws.map(([d, v]) => ({d, v})), '#fbbf24', 0, [from, to]);
+  h += '<p class="note2">Kalori</p>' + lineChart(ks.map(([d, v]) => ({d, v})), '#4ade80', (db.goals || {}).kcal || 0, [from, to]);
+  return h;
+}
+function renderBody(){
+  const entries = Object.entries(db.body).sort((a, b) => a[0].localeCompare(b[0]));
+  let h = '<h1>Vücut ağırlığı</h1><div class="sub">Haftada birkaç kez, aynı saatte tartıl</div>';
+  h += '<div class="row" style="margin-bottom:12px"><input type="date" id="bdate" value="' + todayStr() + '"><input type="number" step="0.1" inputmode="decimal" id="bkg" placeholder="kg" style="width:90px"><button class="btn primary" id="bsave">Kaydet</button></div>';
+  if (!entries.length) { $('#app').innerHTML = h + '<div class="empty">Henüz kilo kaydı yok.</div>'; return; }
+  const last = entries[entries.length - 1], first = entries[0];
+  const d30 = entries.filter(([d]) => daysAgo(d) <= 30), base = d30[0];
+  const ch = n => (n > 0 ? '+' : '') + n.toFixed(1);
+  h += '<div class="stats"><div class="stat"><b>' + last[1] + ' kg</b><span>Son (' + fmtDate(last[0]) + ')</span></div>'
+     + '<div class="stat"><b>' + (base && base[0] !== last[0] ? ch(last[1] - base[1]) : '–') + '</b><span>Son 30 gün</span></div>'
+     + '<div class="stat"><b>' + (first[0] !== last[0] ? ch(last[1] - first[1]) : '–') + '</b><span>Başlangıçtan</span></div></div>';
+  h += lineChart(entries.map(([d, v]) => ({d, v})), curAccent);
+  h += weightCalorie();
+  h += '<div class="hist">' + entries.slice().reverse().map(([d, v]) => '<div class="li"><div><b>' + v + ' kg</b><small>' + fmtDate(d) + '</small></div><button class="link" data-bdel="' + d + '">Sil</button></div>').join('') + '</div>';
+  $('#app').innerHTML = h;
+}
+
+/* ---------- AYARLAR (program düzenleme + veri) ---------- */
+function renderSettings(){
+  const n = Object.keys(db.sessions).length;
+  const day = DAYS.find(d => d.id === state.pday);
+  let h = '<h1>Ayarlar</h1><div class="sub">' + n + ' antrenman kayıtlı • ' + (SYNC_ON ? 'hesabına senkronlanır' : 'veriler sadece bu cihazda saklanır') + '</div>';
+  if (SYNC_ON && user) h += '<div class="li"><div>Hesap<small>' + esc(user.email || '') + '</small></div><button class="btn" id="logout">Çıkış yap</button></div>';
+  h += '<h2>Program</h2><div class="chips">' + DAYS.map(d => '<button class="chip ' + (d.id === day.id ? 'on' : '') + '" data-pday="' + d.id + '" style="' + (d.id === day.id ? 'background:' + d.color : '') + '">' + d.name + '</button>').join('') + '</div><div style="height:8px"></div>';
+  day.ex.forEach((id, i) => {
+    const ex = EX[id];
+    h += '<div class="pe" data-id="' + id + '" data-i="' + i + '"><input type="text" class="pn" value="' + esc(ex.name) + '">'
+       + '<div class="row between"><div class="row"><input type="number" class="ps" min="1" max="10" value="' + ex.sets + '"><span>×</span><input type="text" class="preps" value="' + esc(ex.reps) + '"></div>'
+       + '<div class="row" style="gap:6px"><button class="pmv" data-d="-1">↑</button><button class="pmv" data-d="1">↓</button><button class="prm">🗑</button></div></div>'
+       + '<label class="row steprow">Artış (kg)<input type="text" inputmode="decimal" class="pst" value="' + stepOf(id) + '"></label></div>';
+  });
+  const lib = Object.keys(EX).filter(id => !day.ex.includes(id));
+  if (lib.length) h += '<select id="plib" style="margin-bottom:8px"><option value="">Hazır hareketlerden ekle…</option>' + lib.map(id => '<option value="' + id + '">' + esc(EX[id].name) + '</option>').join('') + '</select>';
+  h += '<button class="btn" id="padd" style="width:100%">+ Yeni hareket ekle</button>';
+  h += '<p class="note2">Set × tekrar hedefi yazarken "8" ya da "10-12" biçimini kullan. Aynı hareket birden çok günde varsa (ör. Incline DB Press) değişiklik hepsine uygulanır. Silinen hareketin geçmişi Geçmiş sekmesinde kalır.</p>';
+  h += '<h2>Veri</h2><p class="note2">' + (SYNC_ON ? 'Kayıtların hesabında da duruyor. Yine de ara sıra yedek indirmek iyi olur.' : 'Telefon ile bilgisayar arasında geçmek veya yedek almak için dışa aktar → diğer cihazda içe aktar. Tarayıcı verisini silersen kayıtlar da gider.') + '</p>'
+    + '<div style="display:grid;gap:10px">'
+    + '<button class="btn primary" id="exp">Yedek indir (JSON)</button>'
+    + '<label class="btn" style="text-align:center">Yedek yükle<input type="file" id="imp" accept="application/json" hidden></label>'
+    + '<button class="btn danger" id="reset">Tüm verilerimi sil</button></div>'
+    + '<p class="note2" style="margin-top:18px">Ağırlıklar kg. Dumbbell hareketlerinde değer her el için, OHP makinesinde her taraf içindir. "VA" vücut ağırlığı demek (kg alanına 0 yaz). Hedef tekrara ulaşınca uygulama +2.5 kg önerir.</p>';
+  $('#app').innerHTML = h;
+}
+
+/* ---------- RENDER + OLAYLAR ---------- */
+const TAB_ACCENT = {history:'#38bdf8', summary:'#a78bfa', nutrition:'#4ade80', body:'#fbbf24', settings:'#9aa3b8'};
+let curAccent = '#38bdf8';
+function setAccent(){
+  curAccent = state.tab === 'workout' ? (DAYS.find(d => d.id === state.day) || DAYS[0]).color : TAB_ACCENT[state.tab];
+  document.documentElement.style.setProperty('--accent', curAccent);
+}
+function render(){
+  setAccent();
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+  ({workout:renderWorkout, history:renderHistory, summary:renderSummary, body:renderBody, nutrition:renderNutrition, settings:renderSettings})[state.tab]();
+}
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); } });
+
+const app = $('#app');
+function updateProgress(){
+  const day = DAYS.find(d => d.id === state.day);
+  app.querySelectorAll('.seg-prog i').forEach((el, i) => el.classList.toggle('on', logged(getSets(state.date, day.id, day.ex[i])).length > 0));
+}
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'nk' || t.id === 'np') { setNut(state.ndate, num($('#nk').value), num($('#np').value)); paintNut(); return; }
+  if (t.id === 'gk' || t.id === 'gp') { const k = num($('#gk').value), p = num($('#gp').value); db.goals = (k > 0 || p > 0) ? {kcal: k > 0 ? Math.round(k) : '', protein: p > 0 ? Math.round(p) : ''} : null; save(); paintNut(); return; }
+  if (t.classList.contains('note')) {
+    const id = t.closest('.card').dataset.ex, s = ensureSession(state.date, state.day);
+    if (t.value.trim()) s.notes[id] = t.value; else delete s.notes[id];
+    save(); return;
+  }
+  const pe = t.closest('.pe');
+  if (pe) {
+    const ex = EX[pe.dataset.id];
+    if (t.classList.contains('pn') && t.value.trim()) ex.name = t.value.trim();
+    if (t.classList.contains('ps') && +t.value >= 1) ex.sets = Math.min(10, Math.round(+t.value));
+    if (t.classList.contains('preps') && /^\d+(-\d+)?$/.test(t.value.trim())) ex.reps = t.value.trim();
+    if (t.classList.contains('pst') && num(t.value) > 0) ex.step = num(t.value);
+    saveProgram(); return;
+  }
+  const row = t.closest('.set'); if (!row) return;
+  const card = row.closest('.card'), i = +row.dataset.i;
+  const isW = t.classList.contains('w');
+  const wasSaved = isSaved(getSets(state.date, state.day, card.dataset.ex)[i]);
+  if (!wasSaved) setVal(state.date, state.day, card.dataset.ex, i, 'off', true);
+  setVal(state.date, state.day, card.dataset.ex, i, isW ? 'w' : 'r', num(t.value));
+  if (!isW && num(t.value) > 0) { // sadece tekrar yazıldıysa ağırlık için geçen seferin değerini kullan
+    const wi = row.querySelector('.w');
+    if (!wi.value && num(wi.placeholder) !== '') { wi.value = wi.placeholder; setVal(state.date, state.day, card.dataset.ex, i, 'w', num(wi.placeholder)); }
+  }
+  const now = getSets(state.date, state.day, card.dataset.ex)[i];
+  row.classList.toggle('done', isSaved(now));
+  row.classList.toggle('draft', !isSaved(now) && now.r > 0);
+  updateProgress();
+});
+app.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.day) { state.day = t.dataset.day; render(); return; }
+  if (t.dataset.pday) { state.pday = t.dataset.pday; render(); return; }
+  if (t.dataset.bdel) { if (confirm(fmtDate(t.dataset.bdel) + ' kaydı silinsin mi?')) { delete db.body[t.dataset.bdel]; save(); render(); } return; }
+  if (t.id === 'forgot') { doForgot(); return; }
+  if (t.id === 'setpass') { doSetPass(); return; }
+  if (t.id === 'login') { doLogin(); return; }
+  if (t.id === 'signup') { doSignup(); return; }
+  if (t.dataset.lmode) { loginMode = t.dataset.lmode; showLogin(); return; }
+  if (t.id === 'lshow') { const i = $('#lpass'), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; t.textContent = sh ? 'Gizle' : 'Göster'; return; }
+  if (t.id === 'logout') { if (confirm('Çıkış yapılsın mı? Veriler hesabında kalır, bu cihazdaki kopya silinir.')) doLogout(); return; }
+  if (t.id === 'ntoday') { state.ndate = todayStr(); render(); return; }
+  if (t.id === 'nprev' || t.id === 'nnext') { state.ndate = addDays(state.ndate, t.id === 'nprev' ? -1 : 1); render(); return; }
+  if (t.id === 'nadd') {
+    const ak = num($('#ak').value), ap = num($('#ap').value), e = (db.nutrition || {})[state.ndate] || {};
+    if (!(ak > 0) && !(ap > 0)) { toast('Kalori ya da protein gir'); return; }
+    setNut(state.ndate, (e.kcal || 0) + (ak > 0 ? ak : 0), (e.protein || 0) + (ap > 0 ? ap : 0)); render(); toast('Eklendi'); return;
+  }
+  const nd = t.closest('[data-nd]'); if (nd) { state.ndate = nd.dataset.nd; render(); window.scrollTo(0, 0); return; }
+  if (t.id === 'today') { state.date = todayStr(); state.day = dayForDate(state.date) || state.day; render(); return; }
+  if (t.id === 'clear') { if (confirm('Bu günün kayıtları silinsin mi?')) { delete db.sessions[state.date + '|' + state.day]; save(); render(); } return; }
+  if (t.id === 'bsave') {
+    const kg = num($('#bkg').value), d = $('#bdate').value;
+    if (!(kg > 20 && kg < 400) || !d) { toast('Geçerli bir tarih ve kg gir'); return; }
+    db.body[d] = kg; save(); render(); toast('Kaydedildi'); return;
+  }
+  // program düzenleme
+  const pe = t.closest('.pe');
+  if (pe) {
+    const day = DAYS.find(d => d.id === state.pday), i = +pe.dataset.i;
+    if (t.classList.contains('pmv')) { const j = i + +t.dataset.d; if (j >= 0 && j < day.ex.length) { [day.ex[i], day.ex[j]] = [day.ex[j], day.ex[i]]; saveProgram(); render(); } return; }
+    if (t.classList.contains('prm')) { if (confirm(EX[pe.dataset.id].name + ' bu günden çıkarılsın mı?')) { day.ex.splice(i, 1); saveProgram(); render(); } return; }
+  }
+  if (t.id === 'padd') {
+    const id = 'x' + Date.now().toString(36);
+    EX[id] = {name:'Yeni hareket', sets:3, reps:'8-12'};
+    DAYS.find(d => d.id === state.pday).ex.push(id); saveProgram(); render();
+    const pns = app.querySelectorAll('.pe .pn'), inp = pns[pns.length - 1]; if (inp) { inp.focus(); inp.select(); } return;
+  }
+  const card = t.closest('.card');
+  if (card) {
+    const id = card.dataset.ex, last = lastSession(id, state.date), lastSets = last ? logged(last.ex[id]) : [];
+    if (t.classList.contains('add')) { setVal(state.date, state.day, id, Math.max(EX[id].sets, getSets(state.date, state.day, id).length), 'w', ''); render(); return; }
+    if (t.classList.contains('fill')) {
+      const n = Math.max(EX[id].sets, lastSets.length);
+      for (let i = 0; i < n; i++) { const s = lastSets[Math.min(i, lastSets.length - 1)]; setVal(state.date, state.day, id, i, 'w', s.w); setVal(state.date, state.day, id, i, 'r', s.r); setVal(state.date, state.day, id, i, 'off', false); }
+      render(); toast('Geçen seferin değerleri dolduruldu'); return;
+    }
+    if (t.classList.contains('chk')) {
+      const row = t.closest('.set'), i = +row.dataset.i, cur = getSets(state.date, state.day, id)[i] || {w:'', r:''};
+      if (isSaved(cur)) { setVal(state.date, state.day, id, i, 'off', true); toast('Kayıt kaldırıldı'); } // değerler kutuda kalır
+      else {
+        const ref = lastSets.length ? lastSets[Math.min(i, lastSets.length - 1)] : null;
+        const rv = num(row.querySelector('.r').value);
+        if (!(rv > 0) && !ref) { row.querySelector('.r').focus(); return; }
+        setVal(state.date, state.day, id, i, 'w', cur.w === '' ? (ref ? ref.w : 0) : cur.w);
+        setVal(state.date, state.day, id, i, 'r', rv > 0 ? rv : ref.r);
+        setVal(state.date, state.day, id, i, 'off', false);
+      }
+      render();
+      const rowEl = app.querySelector('[data-ex="' + id + '"] .set[data-i="' + i + '"]'); if (rowEl && rowEl.classList.contains('done')) rowEl.classList.add('pop');
+      if (isPR(id, state.date, state.day, i)) toast('🏆 Yeni rekor: ' + EX[id].name + ' ' + setText(getSets(state.date, state.day, id)[i]), 3500);
+      return;
+    }
+  }
+  if (t.id === 'exp') {
+    const blob = new Blob([JSON.stringify(db, null, 1)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'antrenman-yedek-' + todayStr() + '.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  if (t.id === 'reset' && confirm('DİKKAT: Tüm antrenman kayıtların, kilo geçmişin ve programın hesabından da silinecek. Bu geri alınamaz. Emin misin?')) {
+    db = {sessions: {}, body: {}, nutrition: {}, goals: null}; applyProgram(); save(); render(); toast('Sıfırlandı');
+  }
+});
+app.addEventListener('change', e => {
+  if (e.target.id === 'date' && e.target.value) { state.date = e.target.value; const d = dayForDate(state.date); if (d) state.day = d; render(); }
+  if (e.target.id === 'ndate' && e.target.value) { state.ndate = e.target.value; render(); }
+  if (e.target.id === 'plib' && e.target.value) { DAYS.find(d => d.id === state.pday).ex.push(e.target.value); saveProgram(); render(); }
+  if (e.target.id === 'hsel') { state.histEx = e.target.value; render(); }
+  if (e.target.id === 'imp' && e.target.files[0]) {
+    const rd = new FileReader();
+    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.sessions) throw 0; if (confirm('Mevcut kayıtların yerine yedekteki ' + Object.keys(d.sessions).length + ' antrenman yüklensin mi?')) { db = d; db.body = db.body || {}; db.nutrition = db.nutrition || {}; applyProgram(); save(); render(); toast('Yedek yüklendi'); } } catch(_) { toast('Geçersiz yedek dosyası'); } };
+    rd.readAsText(e.target.files[0]);
+  }
+});
+/* ---------- SENKRONİZASYON (Supabase) ---------- */
+function canon(v){
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+}
+function snapOf(d){
+  return {
+    s: Object.fromEntries(Object.entries(d.sessions).map(([k, s]) => [k, canon({ex:s.ex, notes:s.notes || {}})])),
+    b: Object.fromEntries(Object.entries(d.body || {}).map(([k, v]) => [k, String(v)])),
+    p: canon(d.program || null),
+    n: Object.fromEntries(Object.entries(d.nutrition || {}).map(([k, v]) => [k, canon(v)])),
+    g: canon(d.goals || null)
+  };
+}
+function normBase(B){ B = B || {s:{}, b:{}, p:'null'}; B.n = B.n || {}; if (B.g === undefined) B.g = 'null'; return B; }
+function setStatus(k){
+  const el = $('#sync');
+  if (!SYNC_ON || !user) { el.hidden = true; return; }
+  el.hidden = false; el.className = k === 'ok' ? 'ok' : k === 'err' ? 'err' : '';
+  el.textContent = {ok:'☁️ Kaydedildi', wait:'⏳ Bekliyor', sync:'⏳ Senkronlanıyor', err: navigator.onLine ? '⚠️ Senkronlanamadı — dokun' : '📴 Çevrimdışı'}[k];
+}
+async function syncNow(){
+  if (!SYNC_ON || !user || !sb) return;
+  if (user.offline) { setStatus('err'); return; }
+  if (syncing) { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); return; }
+  syncing = true; setStatus('sync');
+  try {
+    const snap = snapOf(db), base = normBase(syncedMap), now = new Date().toISOString();
+    const upS = Object.keys(snap.s).filter(k => base.s[k] !== snap.s[k]), delS = Object.keys(base.s).filter(k => !(k in snap.s));
+    const upB = Object.keys(snap.b).filter(k => base.b[k] !== snap.b[k]), delB = Object.keys(base.b).filter(k => !(k in snap.b));
+    let r;
+    if (upS.length) { r = await sb.from('sessions').upsert(upS.map(k => { const s = db.sessions[k]; return {user_id:user.id, date:s.date, day:s.day, ex:s.ex, notes:s.notes || {}, updated_at:now}; }), {onConflict:'user_id,date,day'}); if (r.error) throw r.error; }
+    for (const k of delS) { const [d, dy] = k.split('|'); r = await sb.from('sessions').delete().eq('date', d).eq('day', dy); if (r.error) throw r.error; }
+    if (upB.length) { r = await sb.from('body').upsert(upB.map(d => ({user_id:user.id, date:d, kg:db.body[d], updated_at:now})), {onConflict:'user_id,date'}); if (r.error) throw r.error; }
+    for (const d of delB) { r = await sb.from('body').delete().eq('date', d); if (r.error) throw r.error; }
+    if (snap.p !== base.p) {
+      r = db.program ? await sb.from('program').upsert({user_id:user.id, data:db.program, updated_at:now}, {onConflict:'user_id'}) : await sb.from('program').delete().eq('user_id', user.id);
+      if (r.error) throw r.error;
+    }
+    const upN = Object.keys(snap.n).filter(k => base.n[k] !== snap.n[k]), delN = Object.keys(base.n).filter(k => !(k in snap.n));
+    if (upN.length) { r = await sb.from('nutrition').upsert(upN.map(d => ({user_id:user.id, date:d, kcal:db.nutrition[d].kcal || 0, protein:db.nutrition[d].protein || null, updated_at:now})), {onConflict:'user_id,date'}); if (r.error) throw r.error; }
+    for (const d of delN) { r = await sb.from('nutrition').delete().eq('date', d); if (r.error) throw r.error; }
+    if (snap.g !== base.g) {
+      r = db.goals ? await sb.from('goals').upsert({user_id:user.id, kcal:db.goals.kcal || null, protein:db.goals.protein || null, updated_at:now}, {onConflict:'user_id'}) : await sb.from('goals').delete().eq('user_id', user.id);
+      if (r.error) throw r.error;
+    }
+    syncedMap = snap; localStorage.setItem(SKEY, JSON.stringify(syncedMap));
+    setStatus('ok');
+  } catch (e) { console.warn('sync', e); setStatus('err'); }
+  finally { syncing = false; }
+}
+async function pull(){ // sunucudaki veriyi yerel kopyayla birleştir; değişti mi döner
+  const [a, b, c, n, g] = await Promise.all([
+    sb.from('sessions').select('date,day,ex,notes'), sb.from('body').select('date,kg'), sb.from('program').select('data').maybeSingle(),
+    sb.from('nutrition').select('date,kcal,protein'), sb.from('goals').select('kcal,protein').maybeSingle()]);
+  for (const r of [a, b, c, n, g]) if (r.error) throw r.error;
+  const rs = {}, rb = {};
+  a.data.forEach(r => rs[r.date + '|' + r.day] = {date:r.date, day:r.day, ex:r.ex || {}, notes:r.notes || {}});
+  b.data.forEach(r => rb[r.date] = Number(r.kg));
+  const rp = c.data ? c.data.data : null;
+  const rn = {}; n.data.forEach(r => { rn[r.date] = {kcal:r.kcal}; if (r.protein) rn[r.date].protein = r.protein; });
+  const rg = g.data && (g.data.kcal || g.data.protein) ? {kcal:g.data.kcal || '', protein:g.data.protein || ''} : null;
+  const rsnap = snapOf({sessions:rs, body:rb, program:rp, nutrition:rn, goals:rg});
+  const L = snapOf(db), B = syncedMap ? normBase(syncedMap) : null, has = a.data.length || b.data.length || n.data.length || !!rp || !!rg;
+  db.body = db.body || {}; db.nutrition = db.nutrition || {};
+  if (!B) { // bu cihazda ilk senkron: sunucuda veri varsa onu al, yoksa yerel veriyi yükle
+    if (has) db = {sessions:rs, body:rb, program:rp, nutrition:rn, goals:rg};
+  } else {
+    for (const k in rs) { const l = L.s[k]; if (l === undefined) { if (B.s[k] === undefined) db.sessions[k] = rs[k]; } else if (l === B.s[k]) db.sessions[k] = rs[k]; }
+    for (const k in L.s) if (!(k in rs) && B.s[k] !== undefined && L.s[k] === B.s[k]) delete db.sessions[k];
+    for (const k in rb) { const l = L.b[k]; if (l === undefined) { if (B.b[k] === undefined) db.body[k] = rb[k]; } else if (l === B.b[k]) db.body[k] = rb[k]; }
+    for (const k in L.b) if (!(k in rb) && B.b[k] !== undefined && L.b[k] === B.b[k]) delete db.body[k];
+    if (L.p === B.p) db.program = rp;
+    for (const k in rn) { const l = L.n[k]; if (l === undefined) { if (B.n[k] === undefined) db.nutrition[k] = rn[k]; } else if (l === B.n[k]) db.nutrition[k] = rn[k]; }
+    for (const k in L.n) if (!(k in rsnap.n) && B.n[k] !== undefined && L.n[k] === B.n[k]) delete db.nutrition[k];
+    if (L.g === B.g) db.goals = rg;
+  }
+  db.body = db.body || {}; db.nutrition = db.nutrition || {};
+  applyProgram();
+  syncedMap = rsnap; localStorage.setItem(SKEY, JSON.stringify(syncedMap));
+  localStorage.setItem(KEY, JSON.stringify(db));
+  return canon(snapOf(db)) !== canon(L);
+}
+function rerenderIfIdle(){ const a = document.activeElement; if (!a || !/INPUT|TEXTAREA|SELECT/.test(a.tagName)) render(); }
+function askProgram(){ // yepyeni hesap: hazır programla mı, boş mu başlasın
+  const empty = !db.program && !db.goals && !Object.keys(db.sessions).length && !Object.keys(db.body || {}).length && !Object.keys(db.nutrition || {}).length;
+  if (!empty || $('#onboard')) return;
+  const o = document.createElement('div'); o.className = 'modal'; o.id = 'onboard';
+  o.innerHTML = '<div class="mbox"><h3 style="margin:0 0 8px">Hoş geldin!</h3><p>Nasıl başlamak istersin? Sonradan Ayarlar → Program\'dan değiştirebilirsin.</p><div style="display:grid;gap:8px"><button class="btn primary" data-p="ready">Hazır 5 günlük programla</button><button class="btn" data-p="blank">Boş programla</button></div></div>';
+  o.addEventListener('click', e => { const p = e.target.dataset.p; if (!p) return; if (p === 'blank') DAYS.forEach(d => d.ex = []); saveProgram(); o.remove(); render(); });
+  document.body.appendChild(o);
+}
+async function fullSync(){
+  if (!SYNC_ON || !user || document.body.classList.contains('login')) return;
+  if (user.offline) { // çevrimdışı açılmıştı: oturumu yeniden dene
+    const {data} = await sb.auth.getSession();
+    if (!data.session) { setStatus('err'); return; }
+    user = data.session.user;
+  }
+  setStatus('sync');
+  try { const ch = await pull(); await syncNow(); if (ch) rerenderIfIdle(); askProgram(); }
+  catch (e) { console.warn('pull', e); setStatus('err'); }
+}
+const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="#07101f" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
+let loginMode = 'login';
+function showLogin(msg, good){
+  const em = ($('#lemail') || {}).value || ''; // hata sonrası e-posta kutusu boşalmasın
+  const su = loginMode === 'signup';
+  document.body.classList.add('login');
+  $('#app').innerHTML = '<div class="auth"><div class="logo">' + LOGO + '</div><h1>Antrenman Takip</h1><p class="tag">Setlerini, kalorini ve gelişimini<br>tek yerde takip et.</p>'
+    + '<div class="seg"><button data-lmode="login" class="' + (su ? '' : 'on') + '">Giriş yap</button><button data-lmode="signup" class="' + (su ? 'on' : '') + '">Kayıt ol</button></div>'
+    + '<label class="afield">E-posta<input type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" id="lemail" placeholder="ornek@mail.com" autocomplete="username" value="' + esc(em) + '"></label>'
+    + '<label class="afield">Şifre<span class="in"><input type="password" id="lpass" placeholder="' + (su ? 'En az 6 karakter' : 'Şifren') + '" autocomplete="' + (su ? 'new-password' : 'current-password') + '"><button type="button" class="eye" id="lshow">Göster</button></span></label>'
+    + '<button class="cta" id="' + (su ? 'signup' : 'login') + '">' + (su ? 'Hesap oluştur' : 'Giriş yap') + '</button>'
+    + (su ? '' : '<button type="button" class="forgot" id="forgot">Şifremi unuttum</button>')
+    + '<div class="amsg ' + (good ? 'ok' : 'err') + '">' + (msg || '') + '</div>'
+    + '<div class="afoot">Verilerin sadece sana ait.<br>Tüm cihazlarında otomatik senkronlanır.</div></div>';
+}
+function showReset(msg){
+  document.body.classList.add('login');
+  $('#app').innerHTML = '<div class="auth"><div class="logo">' + LOGO + '</div><h1>Yeni şifre</h1><p class="tag">Hesabın için yeni bir şifre belirle.</p>'
+    + '<label class="afield">Yeni şifre<span class="in"><input type="password" id="lpass" placeholder="En az 6 karakter" autocomplete="new-password"><button type="button" class="eye" id="lshow">Göster</button></span></label>'
+    + '<button class="cta" id="setpass">Şifreyi kaydet</button><div class="amsg err">' + (msg || '') + '</div></div>';
+}
+async function doForgot(){
+  const email = $('#lemail').value.trim();
+  if (!email) { showLogin('Önce e-posta adresini yaz.'); return; }
+  busy('forgot', true);
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin});
+  if (error) { showLogin(authMsg(error.message)); return; }
+  showLogin('Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.', true);
+}
+async function doSetPass(){
+  const password = $('#lpass').value;
+  if (password.length < 6) { showReset('Şifre en az 6 karakter olmalı.'); return; }
+  busy('setpass', true);
+  const {data, error} = await sb.auth.updateUser({password});
+  if (error) { showReset(/different/i.test(error.message) ? 'Yeni şifre eskisinden farklı olmalı.' : authMsg(error.message)); return; }
+  recovery = false; history.replaceState(null, '', location.pathname);
+  enterApp(data.user); toast('Şifren güncellendi');
+}
+function authMsg(m){
+  m = String(m || '');
+  if (/invalid login/i.test(m)) return 'E-posta ya da şifre hatalı.';
+  if (/not confirmed/i.test(m)) return 'E-postanı henüz onaylamadın. Gelen kutundaki bağlantıya tıkla.';
+  if (/signups? (not allowed|are disabled)|signup.*disabled/i.test(m)) return 'Yeni kayıtlar şu an kapalı.';
+  if (/already registered|already been registered/i.test(m)) return 'Bu e-postayla zaten bir hesap var, giriş yap.';
+  if (/rate limit|too many|security purposes/i.test(m)) return 'Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.';
+  if (/password/i.test(m) && /6|short|least/i.test(m)) return 'Şifre en az 6 karakter olmalı.';
+  if (/valid email|invalid.*email/i.test(m)) return 'Geçerli bir e-posta yaz.';
+  if (/fetch|network/i.test(m)) return 'Bağlantı kurulamadı. İnternetini kontrol et.';
+  return esc(m);
+}
+function adoptUser(u){ // cihaz önbelleği başka bir kullanıcıya aitse temizle (veriler karışmasın)
+  const prev = localStorage.getItem('gymlog.uid');
+  if (prev && prev !== u.id) {
+    localStorage.removeItem(KEY); localStorage.removeItem(SKEY);
+    db = {sessions: {}, body: {}, nutrition: {}}; syncedMap = null; applyProgram();
+  }
+  localStorage.setItem('gymlog.uid', u.id);
+  user = u;
+}
+function enterApp(u){ adoptUser(u); document.body.classList.remove('login'); render(); fullSync(); }
+function busy(id, on){ const b = $('#' + id); if (b) { b.disabled = on; if (on) b.textContent = 'Lütfen bekle…'; } }
+async function doLogin(){
+  const email = $('#lemail').value.trim(), password = $('#lpass').value;
+  if (!email || !password) { showLogin('E-posta ve şifreni yaz.'); return; }
+  busy('login', true);
+  const {data, error} = await sb.auth.signInWithPassword({email, password});
+  if (error) { showLogin(authMsg(error.message)); return; }
+  enterApp(data.user);
+}
+async function doSignup(){
+  const email = $('#lemail').value.trim(), password = $('#lpass').value;
+  if (!email || !password) { showLogin('E-posta ve şifre yaz.'); return; }
+  if (password.length < 6) { showLogin('Şifre en az 6 karakter olmalı.'); return; }
+  busy('signup', true);
+  const {data, error} = await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin}});
+  if (error) { showLogin(authMsg(error.message)); return; }
+  if (data.session) { enterApp(data.user); return; }
+  loginMode = 'login';
+  showLogin('Kayıt alındı! E-postana gelen onay bağlantısına tıkla, sonra buradan giriş yap. (Gelmezse spam klasörüne bak.)', true);
+}
+async function doLogout(){
+  await syncNow();
+  if (canon(snapOf(db)) !== canon(syncedMap || {})) { alert('Senkronlanmamış değişiklikler var. İnternete bağlanıp tekrar dene, yoksa kayıtlar kaybolur.'); return; }
+  await sb.auth.signOut({scope:'local'});
+  localStorage.removeItem(KEY); localStorage.removeItem(SKEY); localStorage.removeItem('gymlog.uid'); location.reload();
+}
+$('#sync').addEventListener('click', fullSync);
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'lpass' || e.target.id === 'lemail')) ($('#setpass') ? doSetPass : loginMode === 'signup' ? doSignup : doLogin)(); });
+window.addEventListener('online', fullSync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fullSync(); });
+async function boot(){
+  if (!SYNC_ON) { render(); return; }
+  if (!window.supabase) { render(); toast('Senkronizasyon yüklenemedi, yerel çalışıyor'); return; }
+  const linkError = /error_code=|error=access_denied/.test(location.hash);
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  if (sb.auth.onAuthStateChange) sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY' && session) { recovery = true; setTimeout(() => { adoptUser(session.user); showReset(); }, 0); }
+  });
+  const {data, error} = await sb.auth.getSession();
+  if (!data.session) {
+    const uid = localStorage.getItem('gymlog.uid');
+    const netFail = !navigator.onLine || (error && /fetch|network|retryable/i.test(error.name + ' ' + error.message));
+    if (uid && netFail && localStorage.getItem(KEY)) { user = {id:uid, offline:true}; render(); setStatus('err'); return; }
+    showLogin(linkError ? 'Bağlantının süresi dolmuş ya da kullanılmış. Yeniden iste.' : ''); return;
+  }
+  adoptUser(data.session.user);
+  if (recovery) { showReset(); return; }
+  render(); fullSync();
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+boot();
+</script>
+</body>
+</html>
