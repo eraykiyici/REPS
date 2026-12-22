@@ -149,6 +149,19 @@ body.login .wrap{padding-top:9vh}
 .forgot{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font-size:14px;padding:8px;cursor:pointer;text-decoration:underline}
 .pe .row input.pst{width:70px;text-align:center}
 .pe .steprow{color:var(--muted);font-size:13px}
+.fsearch{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:10px}
+.fsearch input{min-width:0;width:100%}
+.fsearch .btn{padding:9px 13px}
+#fres:not(:empty){margin-top:12px}
+.fgrp{color:var(--muted);font-size:13px;margin:12px 2px 6px}
+.food{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;overflow-wrap:anywhere}
+.food small{display:block;color:var(--muted)}
+.food b{white-space:nowrap;font:600 15px var(--display)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips .btn{padding:7px 11px;font-size:13px}
+.fcalc{font:700 22px var(--display);text-align:center;margin:14px 0}
+.mbox .fld input{width:100%;min-width:0}
+.mbox video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#000;display:block}
 @media (prefers-reduced-motion:reduce){
   :root{transition:none}*,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -462,10 +475,11 @@ function renderSummary(){
 }
 
 /* ---------- BESLENME ---------- */
-function setNut(d, kcal, prot){
+function setNut(d, kcal, prot, items){
   db.nutrition = db.nutrition || {};
-  if (!(kcal > 0) && !(prot > 0)) delete db.nutrition[d];
-  else { const o = {kcal: kcal > 0 ? Math.round(kcal) : 0}; if (prot > 0) o.protein = Math.round(prot); db.nutrition[d] = o; }
+  items = items || (db.nutrition[d] || {}).items || [];
+  if (!(kcal > 0) && !(prot > 0) && !items.length) delete db.nutrition[d];
+  else { const o = {kcal: kcal > 0 ? Math.round(kcal) : 0}; if (prot > 0) o.protein = Math.round(prot); if (items.length) o.items = items; db.nutrition[d] = o; }
   save();
 }
 function paintNut(){
@@ -477,12 +491,218 @@ function paintNut(){
   const bar = $('#nbar'); bar.classList.toggle('done', !!g.kcal && k >= g.kcal); bar.firstElementChild.style.width = (g.kcal ? Math.min(100, k / g.kcal * 100) : 0) + '%';
   $('#nprot').textContent = (pr || g.protein) ? 'Protein: ' + pr + (g.protein ? ' / ' + g.protein : '') + ' g' : '';
 }
+// Paketsiz yiyecekler, 100 g için yaklaşık: ad|kcal|protein|porsiyon gramı|porsiyon adı
+const FOODS = `Tavuk göğsü (çiğ)|120|22.5
+Tavuk göğsü (pişmiş)|165|31
+Tavuk but, derisiz (pişmiş)|179|25
+Hindi göğsü (pişmiş)|147|30
+Dana kıyma, orta yağlı (çiğ)|215|18.6
+Dana kıyma, orta yağlı (pişmiş)|250|26
+Dana biftek, yağsız (pişmiş)|200|29
+Somon (pişmiş)|206|22
+Levrek (pişmiş)|124|23.6
+Ton balığı, suda (süzülmüş)|116|25.5
+Ton balığı, yağda (süzülmüş)|198|29
+Sucuk|450|20
+Yumurta (haşlanmış)|155|12.6|50|1 adet
+Yumurta (sahanda)|196|13.6|46|1 adet
+Yumurta beyazı|52|10.9|33|1 adet
+Süt, tam yağlı|61|3.2|200|1 bardak
+Süt, yarım yağlı|50|3.3|200|1 bardak
+Yoğurt, tam yağlı|61|3.5|200|1 kase
+Süzme yoğurt|97|9|150|1 kase
+Kefir|55|3.3|200|1 bardak
+Ayran|36|1.8|200|1 bardak
+Beyaz peynir|264|14.2|30|1 dilim
+Kaşar peyniri|350|25|20|1 dilim
+Lor peyniri|98|11
+Labne|190|6|20|1 yemek kaşığı
+Whey protein tozu|400|80|30|1 ölçek
+Pirinç pilavı (yağsız)|130|2.7
+Pirinç (çiğ)|365|7.1
+Bulgur (pişmiş)|83|3.1
+Bulgur (çiğ)|342|12.3
+Makarna (pişmiş)|158|5.8
+Makarna (çiğ)|371|13
+Yulaf ezmesi (kuru)|379|13.2|40|1 porsiyon
+Kinoa (pişmiş)|120|4.4
+Beyaz ekmek|265|9|25|1 dilim
+Tam buğday ekmeği|247|13|30|1 dilim
+Lavaş|275|9|60|1 adet
+Simit|310|10|100|1 adet
+Patates (haşlanmış)|87|1.9
+Patates (fırında)|93|2.5
+Patates kızartması|312|3.4
+Tatlı patates (fırında)|90|2
+Kırmızı ya da yeşil mercimek (pişmiş)|116|9
+Nohut (pişmiş)|164|8.9
+Kuru fasulye (pişmiş)|127|8.7
+Mısır (pişmiş)|96|3.4
+Zeytinyağı|884|0|14|1 yemek kaşığı
+Tereyağı|717|0.9|10|1 tatlı kaşığı
+Fıstık ezmesi|588|25|16|1 yemek kaşığı
+Tahin|595|17|15|1 yemek kaşığı
+Pekmez|290|0|20|1 yemek kaşığı
+Bal|304|0.3|21|1 yemek kaşığı
+Badem|579|21.2|15|1 avuç
+Fındık|628|15|15|1 avuç
+Ceviz|654|15.2|15|1 avuç
+Yer fıstığı|585|23.7|15|1 avuç
+Siyah zeytin|115|0.8|4|1 adet
+Bitter çikolata|598|7.8|10|1 kare
+Sütlü çikolata|535|7.7|10|1 kare
+Muz|89|1.1|120|1 adet
+Elma|52|0.3|180|1 adet
+Portakal|47|0.9|130|1 adet
+Mandalina|53|0.8|90|1 adet
+Armut|57|0.4|180|1 adet
+Kivi|61|1.1|70|1 adet
+Çilek|32|0.7
+Üzüm|69|0.7
+Karpuz|30|0.6
+Avokado|160|2
+Hurma|277|1.8|24|1 adet
+Kuru kayısı|241|3.4|8|1 adet
+Kuru üzüm|299|3.1
+Domates|18|0.9|120|1 adet
+Salatalık|15|0.7|120|1 adet
+Havuç|41|0.9|60|1 adet
+Marul|15|1.4
+Mantar (çiğ)|22|3.1
+Brokoli (pişmiş)|35|2.4
+Ispanak (pişmiş)|23|3`.split('\n').map(l => { const [n, k, p, g, u] = l.split('|'); return Object.assign({n, k:+k, p:+p}, g ? {g:+g, pg:+g, u} : {}); });
+const OFF_FIELDS = 'code,product_name,product_name_tr,brands,nutriments';
+const fKcal = f => Math.round(f.k * f.g / 100) || 0, fProt = f => Math.round(f.p * f.g / 100) || 0;
+const fold = s => String(s).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const cleanFood = f => Object.assign({n:f.n, k:f.k, p:f.p, g:f.g}, f.b ? {b:f.b} : {}, f.c ? {c:f.c} : {});
+let foodQ = '', foodWeb = null, foodSeq = 0, foodList = []; // foodWeb: {msg, list}
+function foodHistory(){ // daha önce yenenler, en yeni önce, tekrarsız
+  const seen = new Set(), out = [];
+  for (const [, v] of Object.entries(db.nutrition || {}).sort((a, b) => b[0].localeCompare(a[0])))
+    for (const f of (v.items || []).slice().reverse()) { const key = f.c || fold(f.n); if (!seen.has(key)) { seen.add(key); out.push(f); } }
+  return out;
+}
+function offFood(x){ // Open Food Facts kaydı -> yiyecek; kalorisi yoksa k boş kalır
+  const m = x.nutriments || {}, k = m['energy-kcal_100g'], p = m.proteins_100g;
+  const brand = [].concat(x.brands || []).join(', ').split(',')[0].replace(/^[a-z]{2}:/, '').trim();
+  return Object.assign({n:String(x.product_name_tr || x.product_name || '').trim(), k: k >= 0 && k <= 900 ? Math.round(k) : '', p: p >= 0 && p <= 100 ? Math.round(p * 10) / 10 : 0}, brand ? {b:brand} : {}, x.code ? {c:String(x.code)} : {});
+}
+function paintFoods(){
+  const el = $('#fres'); if (!el) return;
+  const words = fold(foodQ).split(/\s+/).filter(Boolean), hit = f => { const t = fold(f.n + ' ' + (f.b || '')); return words.every(w => t.includes(w)); };
+  const hist = foodHistory().filter(hit).slice(0, words.length ? 6 : 5), names = new Set(hist.map(f => fold(f.n)));
+  const groups = [['Son yediklerin', hist]];
+  if (words.length) groups.push(['Temel yiyecekler (yaklaşık)', FOODS.filter(f => hit(f) && !names.has(fold(f.n))).slice(0, 8)]);
+  if (foodWeb) groups.push(['Paketli ürünler (Open Food Facts)', foodWeb.list]);
+  foodList = [];
+  el.innerHTML = groups.map(([title, list]) => list.length ? '<div class="fgrp">' + title + '</div>' + list.map(f => '<button class="food" data-food="' + (foodList.push(f) - 1) + '"><span>' + esc(f.n) + '<small>' + (f.b ? esc(f.b) + ', ' : '') + +f.p + ' g protein</small></span><b>' + +f.k + ' kcal<small>100 g</small></b></button>').join('') : '').join('')
+    + (foodWeb && foodWeb.msg ? '<div class="last">' + foodWeb.msg + '</div>' : words.length && !foodWeb ? '<div class="last">Paketli ürünler için Ara\'ya bas.</div>' : '');
+}
+async function getJSON(url){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { const r = await fetch(url, {signal:c.signal}); if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function searchFoods(){
+  const q = foodQ.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim(); if (q.length < 2) { toast('En az 2 harf yaz'); return; }
+  const seq = ++foodSeq; foodWeb = {list:[], msg:'Aranıyor…'}; paintFoods();
+  let res;
+  try {
+    const d = await getJSON('https://search.openfoodfacts.org/search?page_size=40&langs=tr&fields=' + OFF_FIELDS + '&q=' + encodeURIComponent(q));
+    const tr = f => /^86[89]/.test(f.c || '') ? 0 : 1; // Türkiye barkodları önce
+    const list = (d.hits || []).map(offFood).filter(f => f.n && f.k !== '').sort((a, b) => tr(a) - tr(b)).slice(0, 15);
+    res = {list, msg: list.length ? '' : 'Paketli ürün bulunamadı. Barkodunu okutabilir ya da elle girebilirsin.'};
+  } catch (e) { res = {list:[], msg: navigator.onLine ? 'Ürün araması şu an yanıt vermiyor. Biraz sonra tekrar dene.' : 'İnternet yok. Temel yiyecekler ve son yediklerin çalışmaya devam eder.'}; }
+  if (seq !== foodSeq) return;
+  foodWeb = res; paintFoods();
+}
+function openModal(html){
+  const o = document.createElement('div'); o.className = 'modal'; o.innerHTML = '<div class="mbox" role="dialog" aria-modal="true">' + html + '</div>';
+  document.body.appendChild(o); return o;
+}
+function foodForm(f, idx){ // idx verilirse o günün listesindeki kaydı düzenler
+  const date = state.ndate, edit = idx !== undefined, base = FOODS.find(x => x.n === f.n), pg = f.pg || (base && base.pg), u = f.u || (base && base.u);
+  const o = openModal('<h3 style="margin:0 0 12px">' + (edit ? 'Yiyeceği düzenle' : 'Yiyecek ekle') + '</h3><label class="fld">Ad<input type="text" data-f="n" maxlength="80" value="' + esc(f.n || '') + '"></label>'
+    + '<div class="grid2" style="margin-top:10px"><label class="fld">100 g kalori<input type="text" inputmode="decimal" data-f="k" value="' + esc(f.k === undefined ? '' : f.k) + '"></label><label class="fld">100 g protein<input type="text" inputmode="decimal" data-f="p" value="' + esc(f.p === undefined ? '' : f.p) + '"></label></div>'
+    + '<label class="fld" style="margin-top:10px">Yediğin miktar (g ya da ml)<input type="text" inputmode="decimal" data-f="g" value="' + esc(f.g || 100) + '"></label>'
+    + '<div class="chips">' + (pg ? [1, 2, 3].map(n => '<button class="btn" data-g="' + pg * n + '">' + u.replace('1', n) + '</button>').join('') : [50, 100, 150, 200].map(n => '<button class="btn" data-g="' + n + '">' + n + ' g</button>').join('')) + '</div>'
+    + '<div class="fcalc"></div><div style="display:grid;gap:8px"><button class="btn primary" data-a="ok">' + (edit ? 'Kaydet' : 'Ekle') + '</button>' + (edit ? '<button class="btn danger" data-a="del">Sil</button>' : '') + '<button class="btn" data-a="x">Vazgeç</button></div>');
+  const inp = k => o.querySelector('[data-f=' + k + ']');
+  const read = () => cleanFood(Object.assign({}, f, {n:inp('n').value.trim(), k:num(inp('k').value), p:num(inp('p').value) || 0, g:num(inp('g').value)}));
+  const paint = () => { const v = read(); o.querySelector('.fcalc').textContent = fKcal(v) + ' kcal, ' + fProt(v) + ' g protein'; };
+  const commit = v => { // günün toplamını eski kaydı çıkarıp yenisini ekleyerek güncelle
+    const e = (db.nutrition || {})[date] || {}, items = (e.items || []).slice(), old = edit ? items[idx] : null;
+    if (edit) v ? items.splice(idx, 1, v) : items.splice(idx, 1); else items.push(v);
+    const d = fn => (v ? fn(v) : 0) - (old ? fn(old) : 0);
+    db.nutrition = db.nutrition || {}; if (db.nutrition[date]) delete db.nutrition[date].items;
+    setNut(date, Math.max(0, (e.kcal || 0) + d(fKcal)), Math.max(0, (e.protein || 0) + d(fProt)), items);
+    o.remove(); foodQ = ''; foodWeb = null; foodSeq++; render(); toast(!v ? 'Silindi' : edit ? 'Kaydedildi' : 'Eklendi');
+  };
+  o.addEventListener('input', paint);
+  o.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) { if (e.target === o) o.remove(); return; }
+    if (b.dataset.g) { inp('g').value = b.dataset.g; paint(); return; }
+    if (b.dataset.a === 'x') { o.remove(); return; }
+    if (b.dataset.a === 'del') { commit(null); return; }
+    const v = read();
+    if (!v.n) { toast('Yiyeceğin adını yaz'); return; }
+    if (!(v.k >= 0 && v.k <= 900) || v.k === '' || !(v.p >= 0 && v.p <= 100)) { toast('100 g için kalori 0-900, protein 0-100 olmalı', 3000); return; }
+    if (!(v.g > 0 && v.g <= 5000)) { toast('Miktarı gram olarak yaz'); return; }
+    commit(v);
+  });
+  paint();
+}
+async function lookupCode(code){
+  const own = foodHistory().find(f => f.c === code); if (own) { foodForm(own); return; }
+  toast('Ürün aranıyor…', 12000);
+  try {
+    const d = await getJSON('https://world.openfoodfacts.org/api/v2/product/' + code + '?fields=' + OFF_FIELDS);
+    if (d.product) { const f = offFood(Object.assign({code}, d.product)); toast(f.k === '' ? 'Kalorisi kayıtlı değil, paketten yaz' : 'Ürün bulundu', 3000); foodForm(f); }
+    else { toast('Ürün kayıtlı değil, paketten bir kez gir', 3500); foodForm({c:code}); }
+  } catch (e) { toast('Ürün bilgisi alınamadı, elle girebilirsin', 3500); foodForm({c:code}); }
+}
+async function barcodeDetector(){
+  const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+  try { if (window.BarcodeDetector && (await BarcodeDetector.getSupportedFormats()).includes('ean_13')) return new BarcodeDetector({formats}); } catch (e) {}
+  if (!window.BarcodeDetectionAPI) await new Promise((ok, no) => { // iPhone'da yerleşik okuyucu yok
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.min.js';
+    s.integrity = 'sha384-aQgrE27SOryql/ophgTo32a4wCJW41vML480wspR6fTtXmF3jCD96zJ88OuwGL9i'; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+  });
+  return new BarcodeDetectionAPI.BarcodeDetector({formats});
+}
+async function scanBarcode(){
+  const o = openModal('<h3 style="margin:0 0 12px">Barkod okut</h3><video playsinline muted></video><p class="last" data-m style="margin:10px 0">Kamera açılıyor…</p><div class="row"><input type="text" inputmode="numeric" data-c placeholder="Barkod numarası" style="flex:1;min-width:0"><button class="btn" data-a="go">Bul</button></div><button class="btn" data-a="x" style="width:100%;margin-top:8px">Vazgeç</button>');
+  const video = o.querySelector('video'), msg = t => o.querySelector('[data-m]').textContent = t; let stream = null, open = true;
+  const close = () => { open = false; if (stream) stream.getTracks().forEach(t => t.stop()); document.removeEventListener('visibilitychange', onHide); o.remove(); };
+  const onHide = () => { if (document.hidden) close(); };
+  const found = c => { close(); lookupCode(c); };
+  document.addEventListener('visibilitychange', onHide);
+  o.addEventListener('click', e => {
+    if (e.target === o || e.target.dataset.a === 'x') close();
+    else if (e.target.dataset.a === 'go') { const c = o.querySelector('[data-c]').value.replace(/\D/g, ''); if (c.length >= 8 && c.length <= 14) found(c); else toast('Barkod 8-14 rakam olmalı'); }
+  });
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1280}}});
+    if (!open) { stream.getTracks().forEach(t => t.stop()); return; }
+    video.srcObject = stream; await video.play();
+  } catch (e) { if (open) { video.hidden = true; msg('Kamera açılamadı. İzin verip tekrar dene ya da numarayı yaz.'); } return; }
+  let det;
+  try { det = await barcodeDetector(); } catch (e) { if (open) msg('Okuyucu yüklenemedi. Numarayı elle yazabilirsin.'); return; }
+  if (open) msg('Barkodu kameraya tut.');
+  while (open) {
+    try { const r = await det.detect(video); if (open && r.length) { found(r[0].rawValue); return; } }
+    catch (e) { console.warn('barkod', e); if (open) msg('Barkod okunamıyor. Numarayı elle yazabilirsin.'); return; }
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
 function renderNutrition(){
   const date = state.ndate, g = db.goals || {}, e = (db.nutrition || {})[date] || {};
   const all = Object.entries(db.nutrition || {}).filter(([, v]) => v.kcal > 0).sort((a, b) => a[0].localeCompare(b[0]));
   let h = '<h1>Beslenme</h1><div class="sub">Günlük kalori ve protein</div>';
   h += '<div class="row between" style="margin-bottom:10px"><div class="row"><button class="btn" id="nprev" style="padding:8px 14px">‹</button><input type="date" id="ndate" value="' + date + '"><button class="btn" id="nnext" style="padding:8px 14px">›</button></div><button class="link" id="ntoday">Bugün</button></div>';
   h += '<div class="card"><div class="big" id="nbig"></div><div class="bar" id="nbar"><i></i></div><div class="last" id="nsub"></div><div class="last" id="nprot"></div></div>';
+  h += '<div class="card"><h3>Yiyecek ekle</h3><div class="fsearch"><input type="text" id="fq" enterkeyhint="search" autocomplete="off" placeholder="Yiyecek ya da ürün adı" value="' + esc(foodQ) + '"><button class="btn primary" id="fgo">Ara</button><button class="btn" id="fscan">Barkod</button></div><div id="fres"></div><button class="link" id="fman">Listede yok, elle gir</button></div>';
+  if ((e.items || []).length) h += '<div class="card"><h3>Yediklerin</h3><div style="margin-top:10px">' + e.items.map((f, i) => '<button class="food" data-fedit="' + i + '"><span>' + esc(f.n) + '<small>' + +f.g + ' g' + (f.b ? ', ' + esc(f.b) : '') + '</small></span><b>' + fKcal(f) + ' kcal</b></button>').join('') + '</div><div class="last">Düzenlemek ya da silmek için dokun.</div></div>';
   h += '<div class="card"><h3>Bu günün toplamı</h3><div class="grid2" style="margin-top:10px"><label class="fld">Kalori (kcal)<input type="text" inputmode="numeric" id="nk" value="' + (e.kcal || '') + '" placeholder="0"></label><label class="fld">Protein (g)<input type="text" inputmode="numeric" id="np" value="' + (e.protein || '') + '" placeholder="0"></label></div>';
   h += '<div class="last" style="margin-top:12px">Öğün ekleyerek toplamı artır:</div><div class="row" style="margin-top:6px"><input type="text" inputmode="numeric" id="ak" placeholder="kcal" style="width:100%;min-width:0"><input type="text" inputmode="numeric" id="ap" placeholder="protein g" style="width:100%;min-width:0"><button class="btn primary" id="nadd">Ekle</button></div></div>';
   h += '<div class="card"><h3>Hedefler</h3><div class="grid2" style="margin-top:10px"><label class="fld">Günlük kalori hedefi<input type="text" inputmode="numeric" id="gk" value="' + (g.kcal || '') + '" placeholder="örn. 2800"></label><label class="fld">Günlük protein hedefi (g)<input type="text" inputmode="numeric" id="gp" value="' + (g.protein || '') + '" placeholder="örn. 170"></label></div></div>';
@@ -498,7 +718,7 @@ function renderNutrition(){
     if (g.kcal) h += '<p class="note2">Sarı kesikli çizgi kalori hedefin.</p>';
     h += '<div class="hist" style="margin-top:12px">' + all.slice().reverse().slice(0, 14).map(([d, v]) => '<div class="li tap" data-nd="' + d + '"><div><b>' + fmtDate(d) + '</b><small>' + (v.protein ? 'Protein ' + v.protein + ' g' : 'Protein girilmedi') + '</small></div><div class="badge">' + v.kcal + ' kcal' + (g.kcal ? ' <small>(' + (v.kcal - g.kcal > 0 ? '+' : '') + (v.kcal - g.kcal) + ')</small>' : '') + '</div></div>').join('') + '</div>';
   }
-  $('#app').innerHTML = h; paintNut();
+  $('#app').innerHTML = h; paintNut(); paintFoods();
 }
 
 /* ---------- KİLO ---------- */
@@ -583,6 +803,7 @@ function updateProgress(){
 }
 app.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'fq') { foodQ = t.value; foodWeb = null; foodSeq++; paintFoods(); return; }
   if (t.id === 'nk' || t.id === 'np') { setNut(state.ndate, num($('#nk').value), num($('#np').value)); paintNut(); return; }
   if (t.id === 'gk' || t.id === 'gp') { const k = num($('#gk').value), p = num($('#gp').value); db.goals = (k > 0 || p > 0) ? {kcal: k > 0 ? Math.round(k) : '', protein: p > 0 ? Math.round(p) : ''} : null; save(); paintNut(); return; }
   if (t.classList.contains('note')) {
@@ -626,6 +847,10 @@ app.addEventListener('click', e => {
   if (t.dataset.lmode) { loginMode = t.dataset.lmode; showLogin(); return; }
   if (t.id === 'lshow') { const i = $('#lpass'), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; t.textContent = sh ? 'Gizle' : 'Göster'; return; }
   if (t.id === 'logout') { if (confirm('Çıkış yapılsın mı? Veriler hesabında kalır, bu cihazdaki kopya silinir.')) doLogout(); return; }
+  if (t.id === 'fgo') { searchFoods(); return; }
+  if (t.id === 'fscan') { scanBarcode(); return; }
+  if (t.id === 'fman') { foodForm({n:foodQ.trim()}); return; }
+  const fb = t.closest('.food'); if (fb) { if (fb.dataset.food) foodForm(foodList[+fb.dataset.food]); else foodForm(db.nutrition[state.ndate].items[+fb.dataset.fedit], +fb.dataset.fedit); return; }
   if (t.id === 'ntoday') { state.ndate = todayStr(); render(); return; }
   if (t.id === 'nprev' || t.id === 'nnext') { state.ndate = addDays(state.ndate, t.id === 'nprev' ? -1 : 1); render(); return; }
   if (t.id === 'nadd') {
@@ -741,7 +966,7 @@ async function syncNow(){
       if (r.error) throw r.error;
     }
     const upN = Object.keys(snap.n).filter(k => base.n[k] !== snap.n[k]), delN = Object.keys(base.n).filter(k => !(k in snap.n));
-    if (upN.length) { r = await sb.from('nutrition').upsert(upN.map(d => ({user_id:user.id, date:d, kcal:db.nutrition[d].kcal || 0, protein:db.nutrition[d].protein || null, updated_at:now})), {onConflict:'user_id,date'}); if (r.error) throw r.error; }
+    if (upN.length) { r = await sb.from('nutrition').upsert(upN.map(d => ({user_id:user.id, date:d, kcal:db.nutrition[d].kcal || 0, protein:db.nutrition[d].protein || null, items:db.nutrition[d].items || null, updated_at:now})), {onConflict:'user_id,date'}); if (r.error) throw r.error; }
     for (const d of delN) { r = await sb.from('nutrition').delete().eq('date', d); if (r.error) throw r.error; }
     if (snap.g !== base.g) {
       r = db.goals ? await sb.from('goals').upsert({user_id:user.id, kcal:db.goals.kcal || null, protein:db.goals.protein || null, updated_at:now}, {onConflict:'user_id'}) : await sb.from('goals').delete().eq('user_id', user.id);
@@ -755,13 +980,13 @@ async function syncNow(){
 async function pull(){ // sunucudaki veriyi yerel kopyayla birleştir; değişti mi döner
   const [a, b, c, n, g] = await Promise.all([
     sb.from('sessions').select('date,day,ex,notes'), sb.from('body').select('date,kg'), sb.from('program').select('data').maybeSingle(),
-    sb.from('nutrition').select('date,kcal,protein'), sb.from('goals').select('kcal,protein').maybeSingle()]);
+    sb.from('nutrition').select('date,kcal,protein,items'), sb.from('goals').select('kcal,protein').maybeSingle()]);
   for (const r of [a, b, c, n, g]) if (r.error) throw r.error;
   const rs = {}, rb = {};
   a.data.forEach(r => rs[r.date + '|' + r.day] = {date:r.date, day:r.day, ex:r.ex || {}, notes:r.notes || {}});
   b.data.forEach(r => rb[r.date] = Number(r.kg));
   const rp = c.data ? c.data.data : null;
-  const rn = {}; n.data.forEach(r => { rn[r.date] = {kcal:r.kcal}; if (r.protein) rn[r.date].protein = r.protein; });
+  const rn = {}; n.data.forEach(r => { rn[r.date] = {kcal:r.kcal}; if (r.protein) rn[r.date].protein = r.protein; if (r.items && r.items.length) rn[r.date].items = r.items; });
   const rg = g.data && (g.data.kcal || g.data.protein) ? {kcal:g.data.kcal || '', protein:g.data.protein || ''} : null;
   const rsnap = snapOf({sessions:rs, body:rb, program:rp, nutrition:rn, goals:rg});
   const L = snapOf(db), B = syncedMap ? normBase(syncedMap) : null, has = a.data.length || b.data.length || n.data.length || !!rp || !!rg;
@@ -891,6 +1116,7 @@ async function doLogout(){
   localStorage.removeItem(KEY); localStorage.removeItem(SKEY); localStorage.removeItem('gymlog.uid'); location.reload();
 }
 $('#sync').addEventListener('click', fullSync);
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fq') { e.target.blur(); searchFoods(); } });
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'lpass' || e.target.id === 'lemail')) ($('#setpass') ? doSetPass : loginMode === 'signup' ? doSignup : doLogin)(); });
 window.addEventListener('online', fullSync);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fullSync(); });

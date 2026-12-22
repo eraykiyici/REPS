@@ -64,3 +64,6 @@ create policy "own nutrition" on public.nutrition for all to authenticated
 create policy "own goals" on public.goals for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 grant select, insert, update, delete on public.nutrition, public.goals to authenticated;
+
+-- Günün yiyecek listesi: [{n:ad, b:marka, k:kcal/100g, p:protein/100g, g:gram, c:barkod}]
+alter table public.nutrition add column if not exists items jsonb check (items is null or jsonb_typeof(items) = 'array');
