@@ -141,6 +141,14 @@ body.syncerr{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.synce
 .modal{position:fixed;inset:0;background:rgba(12,10,9,.76);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;z-index:40}
 .mbox{background:var(--surface);border:1px solid var(--line2);border-radius:20px;padding:20px;max-width:380px;width:100%}
 .mbox p{margin:0 0 16px}
+/* onay penceresi */
+.ask .mbox{max-width:340px;border-radius:24px;padding:24px 20px 20px}
+.ask h3{margin:0 0 8px;font:700 26px/1.1 var(--display);font-stretch:80%;overflow-wrap:anywhere}
+.ask p{color:var(--muted);margin:0 0 22px;line-height:1.45}
+.ask .acts{display:flex;gap:10px}.ask .acts .btn{flex:1;padding:14px 12px}
+.ask .btn.kill{background:var(--bad);color:var(--accent-text);border-color:transparent}
+@media (prefers-reduced-motion:no-preference){.ask{animation:askbg .16s ease-out}.ask .mbox{animation:askin .2s cubic-bezier(.2,.9,.3,1)}
+@keyframes askbg{from{opacity:0}}@keyframes askin{from{opacity:0;transform:translateY(10px) scale(.97)}}}
 
 body.login nav,body.login #sync{display:none}
 body.login .wrap{padding-top:9vh}
@@ -872,6 +880,23 @@ function openModal(html){
   const o = document.createElement('div'); o.className = 'modal'; o.innerHTML = '<div class="mbox" role="dialog" aria-modal="true">' + html + '</div>';
   document.body.appendChild(o); return o;
 }
+let askN = 0;
+function ask({title, text, ok, kill, only}){ // onay penceresi; true/false döner. kill: silen işlem, only: tek düğmeli bilgi
+  return new Promise(res => {
+    const back = document.activeElement, n = ++askN;
+    const o = openModal('<h3 id="askt' + n + '">' + esc(title) + '</h3><p id="askp' + n + '">' + esc(text) + '</p><div class="acts">' + (only ? '' : '<button class="btn" data-r="0">Vazgeç</button>') + '<button class="btn ' + (kill ? 'kill' : 'primary') + '" data-r="1">' + esc(ok) + '</button></div>');
+    const box = o.querySelector('.mbox'), btns = [...o.querySelectorAll('button')];
+    o.classList.add('ask'); box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-labelledby', 'askt' + n); box.setAttribute('aria-describedby', 'askp' + n);
+    const done = v => { document.removeEventListener('keydown', key, true); o.remove(); if (back && back.isConnected) back.focus({preventScroll:true}); res(v); };
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); done(false); }
+      if (e.key === 'Tab') { e.preventDefault(); btns[(btns.indexOf(document.activeElement) + 1) % btns.length].focus(); }
+    };
+    document.addEventListener('keydown', key, true);
+    o.addEventListener('click', e => { const b = e.target.closest('button'); if (b) done(b.dataset.r === '1'); else if (e.target === o) done(false); });
+    btns[0].focus({preventScroll:true});
+  });
+}
 function foodForm(f, idx){ // idx verilirse o günün listesindeki kaydı düzenler
   const date = state.ndate, edit = idx !== undefined, base = FOODS.find(x => x.n === f.n), units = base ? base.units.slice() : [];
   if (f.u && !units.some(x => x.u === f.u)) units.unshift({u:f.u, g:f.g / f.q});
@@ -1149,14 +1174,14 @@ app.addEventListener('click', e => {
   if (t.dataset.day) { pickDay(t.dataset.day); return; }
   if (t.id === 'wnew') { state.date = baseDate; render(); return; }
   if (t.dataset.pday) { state.pday = t.dataset.pday; render(); return; }
-  if (t.dataset.bdel) { if (confirm(fmtDate(t.dataset.bdel) + ' kaydı silinsin mi?')) { delete db.body[t.dataset.bdel]; save(); render(); } return; }
+  if (t.dataset.bdel) { const d = t.dataset.bdel; ask({title:'Kilo kaydı silinsin mi?', text:fmtDate(d) + ' tarihli ' + db.body[d] + ' kg kaydı silinecek.', ok:'Sil', kill:true}).then(y => { if (y) { delete db.body[d]; save(); render(); } }); return; }
   if (t.id === 'forgot') { doForgot(); return; }
   if (t.id === 'setpass') { doSetPass(); return; }
   if (t.id === 'login') { doLogin(); return; }
   if (t.id === 'signup') { doSignup(); return; }
   if (t.dataset.lmode) { loginMode = t.dataset.lmode; showLogin(); return; }
   if (t.id === 'lshow') { const i = $('#lpass'), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; t.textContent = sh ? 'Gizle' : 'Göster'; return; }
-  if (t.id === 'logout') { if (confirm('Çıkış yapılsın mı? Veriler hesabında kalır, bu cihazdaki kopya silinir.')) doLogout(); return; }
+  if (t.id === 'logout') { ask({title:'Çıkış yapılsın mı?', text:'Kayıtların hesabında kalır. Yeniden giriş yapınca hepsi geri gelir.', ok:'Çıkış yap'}).then(y => { if (y) doLogout(); }); return; }
   if (t.dataset.madd) { foodMeal = t.dataset.madd; render(); $('#fcard').scrollIntoView({block:'start'}); $('#fq').focus({preventScroll:true}); return; }
   const mc = t.closest('[data-mcopy]'); if (mc) { copyMeal(mc.dataset.mcopy); return; }
   if (t.id === 'mundo') { undoMeal(); return; }
@@ -1174,7 +1199,7 @@ app.addEventListener('click', e => {
   }
   const nd = t.closest('[data-nd]'); if (nd) { state.ndate = nd.dataset.nd; render(); window.scrollTo(0, 0); return; }
   if (t.id === 'today') { state.date = baseDate = todayStr(); state.day = dayForDate(state.date) || state.day; render(); return; }
-  if (t.id === 'clear') { if (confirm('Bu günün kayıtları silinsin mi?')) { delete db.sessions[state.date + '|' + state.day]; save(); render(); } return; }
+  if (t.id === 'clear') { const k = state.date + '|' + state.day; ask({title:'Antrenman silinsin mi?', text:fmtDate(state.date) + ' tarihli ' + DAYS.find(d => d.id === state.day).name + ' antrenmanının bütün setleri ve notları silinecek.', ok:'Sil', kill:true}).then(y => { if (y) { delete db.sessions[k]; save(); render(); } }); return; }
   if (t.id === 'bsave') {
     const kg = num($('#bkg').value), d = $('#bdate').value;
     if (!(kg > 20 && kg < 400) || !d) { toast('Geçerli bir tarih ve kg gir'); return; }
@@ -1185,7 +1210,7 @@ app.addEventListener('click', e => {
   if (pe) {
     const day = DAYS.find(d => d.id === state.pday), i = +pe.dataset.i;
     if (t.classList.contains('pmv')) { const j = i + +t.dataset.d; if (j >= 0 && j < day.ex.length) { [day.ex[i], day.ex[j]] = [day.ex[j], day.ex[i]]; saveProgram(); render(); } return; }
-    if (t.classList.contains('prm')) { if (confirm(EX[pe.dataset.id].name + ' bu günden çıkarılsın mı?')) { day.ex.splice(i, 1); saveProgram(); render(); } return; }
+    if (t.classList.contains('prm')) { const id = pe.dataset.id; ask({title:'Hareket çıkarılsın mı?', text:EX[id].name + ', ' + day.name + ' programından çıkacak. Eski kayıtların silinmez.', ok:'Çıkar', kill:true}).then(y => { const j = day.ex.indexOf(id); if (y && j >= 0) { day.ex.splice(j, 1); saveProgram(); render(); } }); return; }
   }
   if (t.id === 'padd') {
     const id = 'x' + Date.now().toString(36);
@@ -1231,9 +1256,10 @@ app.addEventListener('click', e => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'antrenman-yedek-' + todayStr() + '.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  if (t.id === 'reset' && confirm('DİKKAT: Tüm antrenman kayıtların, kilo geçmişin ve programın hesabından da silinecek. Bu geri alınamaz. Emin misin?')) {
+  if (t.id === 'reset') ask({title:'Her şey silinsin mi?', text:'Antrenmanların, beslenme ve kilo kayıtların ile programın hesabından da silinecek. Bu geri alınamaz.', ok:'Hepsini sil', kill:true}).then(y => {
+    if (!y) return;
     db = {sessions: {}, body: {}, nutrition: {}, goals: null}; applyProgram(); save(); render(); toast('Sıfırlandı');
-  }
+  });
 });
 app.addEventListener('change', e => {
   if (e.target.id === 'date' && e.target.value) { state.date = baseDate = e.target.value; const d = dayForDate(state.date); if (d) state.day = d; render(); }
@@ -1242,7 +1268,7 @@ app.addEventListener('change', e => {
   if (e.target.id === 'hsel') { state.histEx = e.target.value; render(); }
   if (e.target.id === 'imp' && e.target.files[0]) {
     const rd = new FileReader();
-    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.sessions) throw 0; if (confirm('Mevcut kayıtların yerine yedekteki ' + Object.keys(d.sessions).length + ' antrenman yüklensin mi?')) { db = d; db.body = db.body || {}; db.nutrition = db.nutrition || {}; applyProgram(); save(); render(); toast('Yedek yüklendi'); } } catch(_) { toast('Geçersiz yedek dosyası'); } };
+    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.sessions) throw 0; ask({title:'Yedek yüklensin mi?', text:'Şimdiki kayıtlarının yerine yedekteki ' + Object.keys(d.sessions).length + ' antrenman ve diğer kayıtlar gelecek.', ok:'Yükle', kill:true}).then(y => { if (!y) return; db = d; db.body = db.body || {}; db.nutrition = db.nutrition || {}; applyProgram(); save(); render(); toast('Yedek yüklendi'); }); } catch(_) { toast('Geçersiz yedek dosyası'); } };
     rd.readAsText(e.target.files[0]);
   }
 });
@@ -1437,7 +1463,7 @@ async function doSignup(){
 }
 async function doLogout(){
   await syncNow();
-  if (canon(snapOf(db)) !== canon(syncedMap || {})) { alert('Senkronlanmamış değişiklikler var. İnternete bağlanıp tekrar dene, yoksa kayıtlar kaybolur.'); return; }
+  if (canon(snapOf(db)) !== canon(syncedMap || {})) { await ask({title:'Henüz çıkış yapılamaz', text:'Hesabına gönderilmemiş kayıtların var. Kaybolmamaları için internete bağlanıp yeniden dene.', ok:'Tamam', only:true}); return; }
   await sb.auth.signOut({scope:'local'});
   localStorage.removeItem(KEY); localStorage.removeItem(SKEY); localStorage.removeItem('gymlog.uid'); location.reload();
 }
