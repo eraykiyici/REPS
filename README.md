@@ -2,7 +2,7 @@
 
 Workout, nutrition and body weight tracking in one app. The interface is in Turkish.
 
-**[Open the app](https://antrenman-takip-nu.vercel.app)**
+**[Open the app](https://usereps.vercel.app)**
 
 ![Workout, nutrition and weekly summary screens](screenshot.png)
 
