@@ -324,6 +324,12 @@ function topSet(s, id){
 }
 function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.classList.remove('undo'); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms || 1800); }
 
+function undoToast(msg, fn){ // geri al 3 sn bildirimin içinde durur
+  toast(msg, 3000);
+  const t = $('#toast'), b = document.createElement('button'); b.textContent = 'Geri al'; t.classList.add('undo'); t.append(b);
+  b.addEventListener('click', fn);
+}
+
 const state = {tab:'workout', ndate: todayStr(), date: todayStr(), day: null, histEx: 'bench', pday: 'mon'};
 state.day = dayForDate(state.date) || 'mon';
 
@@ -387,6 +393,17 @@ function setVal(date, day, exId, i, field, v){
   while (arr.length <= i) arr.push({w:'', r:''});
   arr[i][field] = v;
   save();
+}
+function delSet(date, day, exId){ // programdakinden fazla eklenen son seti siler
+  const k = date + '|' + day, arr = getSets(date, day, exId), n = EX[exId].sets; if (arr.length <= n) return;
+  const s = db.sessions[k], before = JSON.stringify(s);
+  arr.pop();
+  while (arr.length && arr.length <= n && arr[arr.length - 1].w === '' && arr[arr.length - 1].r === '') arr.pop(); // set eklerken açılan boş satırlar
+  if (!arr.length) delete s.ex[exId];
+  if (!Object.keys(s.ex).length && !Object.keys(s.notes || {}).length) delete db.sessions[k];
+  const after = JSON.stringify(db.sessions[k]);
+  save(); render();
+  undoToast('Set silindi', () => { if (JSON.stringify(db.sessions[k]) !== after) return; db.sessions[k] = JSON.parse(before); save(); render(); toast('Geri alındı'); });
 }
 function lineChart(pts, color, goal, range){
   const W = 520, H = 200, p = {l:40, r:14, t:16, b:26};
@@ -457,7 +474,7 @@ function renderWorkout(){
         + '<button class="chk" title="Kaydet / kaydı kaldır">✓</button></div>';
     }
     h += '</div><input type="text" class="note" placeholder="Not (form, failure, his…)" value="' + esc((sess && sess.notes && sess.notes[id]) || '') + '">';
-    h += '<div class="actions"><button class="link add">+ Set ekle</button>' + (lastSets.length ? '<button class="link fill">Geçen seferi doldur</button>' : '') + '</div></section>';
+    h += '<div class="actions"><button class="link add">+ Set ekle</button>' + (cur.length > ex.sets ? '<button class="link rmset">Son seti sil</button>' : '') + (lastSets.length ? '<button class="link fill">Geçen seferi doldur</button>' : '') + '</div></section>';
   }
   if (!day.ex.length) h += '<div class="empty">Bu güne hareket eklemek için Ayarlar → Program.</div>';
   h += summaryCard(date, day);
@@ -1001,9 +1018,8 @@ function delFood(i){
   delete e.items; // setNut boş listede eskisini geri koymasın
   setNut(date, Math.max(0, (e.kcal || 0) - fKcal(f)), Math.max(0, (e.protein || 0) - fProt(f)), items);
   mealCopy = {date, id:mealOf(f), before, after: JSON.stringify(db.nutrition[date] || {}), del:true};
-  render(); toast('Silindi', 3000); // geri al 3 sn bildirimin içinde durur
-  const t = $('#toast'), b = document.createElement('button'), c = mealCopy; b.textContent = 'Geri al'; t.classList.add('undo'); t.append(b);
-  b.addEventListener('click', () => { if (mealCopy === c && c.after === JSON.stringify((db.nutrition || {})[date] || {})) undoMeal(); });
+  const c = mealCopy; render();
+  undoToast('Silindi', () => { if (mealCopy === c && c.after === JSON.stringify((db.nutrition || {})[date] || {})) undoMeal(); });
 }
 function undoMeal(){
   const c = mealCopy; mealCopy = null; if (!c) return;
@@ -1229,6 +1245,7 @@ app.addEventListener('click', e => {
   if (card) {
     const id = card.dataset.ex, last = lastSession(id, state.date), lastSets = last ? logged(last.ex[id]) : [];
     if (t.classList.contains('add')) { setVal(state.date, state.day, id, Math.max(EX[id].sets, getSets(state.date, state.day, id).length), 'w', ''); render(); return; }
+    if (t.classList.contains('rmset')) { delSet(state.date, state.day, id); return; }
     if (t.classList.contains('fill')) {
       const n = Math.max(EX[id].sets, lastSets.length);
       for (let i = 0; i < n; i++) { const s = lastSets[Math.min(i, lastSets.length - 1)]; setVal(state.date, state.day, id, i, 'w', s.w); setVal(state.date, state.day, id, i, 'r', s.r); setVal(state.date, state.day, id, i, 'off', false); }
